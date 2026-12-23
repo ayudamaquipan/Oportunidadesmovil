@@ -1,23 +1,17 @@
-OPORTUNITECH — PAQUETE APP MÓVIL (PWA)
-======================================
+OPORTUNITECH TÉCNICOS — PAQUETE APP MÓVIL 100% ADAPTADA (PWA v3)
+=================================================================
 
-Archivos incluidos:
-- index.html             : Tu aplicación con etiquetas PWA, botón automático "Instalar App" y registro del Service Worker.
-- manifest.json          : Configuración de íconos, nombre, colores y pantalla completa (standalone).
-- sw.js                  : Service Worker (caché inteligente de la app sin interferir con Firebase Firestore/Auth).
-- icon-192.png           : Ícono estándar 192x192.
-- icon-512.png           : Ícono alta resolución 512x512.
-- icon-512-maskable.png  : Ícono adaptable para Android (evita recortes en íconos redondos/cuadrados).
+Mejoras de esta versión v3 (Mobile-First):
+- Textos, números y botones ampliados (inputs de 16px que evitan el zoom automático en iPhone y botones de fácil toque en terreno).
+- Barra de navegación inferior fija estilo app nativa (con acceso directo a "+ Nueva" al alcance del pulgar).
+- Tarjetas grandes y claras en TODAS las vistas: Mis Oportunidades, Panel Comercial, Comisiones y Usuarios (sin tablas horizontales incómodas en el teléfono).
+- Filtros rápidos con 1 toque (chips de estado) y panel plegable de filtros avanzados.
+- Formularios y vistas de detalle a pantalla completa en el celular con cabecera y botones de guardado fijos.
+- Teléfonos y correos clicables para llamar o escribir directamente desde la oportunidad.
+- Visor de fotos con deslizamiento táctil (swipe izquierda/derecha).
+- Service Worker actualizado a v3 (actualiza la caché automáticamente).
 
-PASOS PARA PUBLICAR E INSTALAR:
-1. Sube estos 6 archivos juntos a la raíz de tu repositorio de GitHub y activa GitHub Pages
-   (Settings -> Pages -> Deploy from a branch -> main / root).
-2. En Firebase Console (proyecto oportunidades-e6738):
-   Ve a Authentication -> Settings -> Authorized domains y verifica que tu dominio de GitHub Pages
-   esté agregado (ej: tu-usuario.github.io).
-3. Abre la URL HTTPS desde el celular:
-   - Android (Chrome): Aparecerá automáticamente el aviso "Instalar OportuniTech" abajo (o en menú ⋮ -> Instalar aplicación).
-   - iPhone (Safari): Toca el botón Compartir -> "Agregar a inicio".
-4. (Opcional - Generar .APK):
-   Si necesitas un archivo .apk instalable, pega tu URL HTTPS en https://www.pwabuilder.com/
-   -> Package for Stores -> Android -> descargar paquete APK.
+PASOS PARA ACTUALIZAR:
+1. Descomprime este ZIP y sube todos los archivos a la raíz de tu repositorio de GitHub reemplazando los anteriores.
+2. Espera ~1 minuto a que GitHub Pages publique los cambios.
+3. Abre la app en el celular y recárgala una vez (si ya estaba abierta, ciérrala y vuelve a abrirla) para que aplique el nuevo diseño móvil.

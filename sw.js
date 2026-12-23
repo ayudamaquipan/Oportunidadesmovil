@@ -1,10 +1,11 @@
-const CACHE_NAME = 'oportunitech-pwa-v1';
+const CACHE_NAME = 'oportunitech-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo.png'
 ];
 
 self.addEventListener('install', (event) => {
