@@ -1,0 +1,23 @@
+OPORTUNITECH — PAQUETE APP MÓVIL (PWA)
+======================================
+
+Archivos incluidos:
+- index.html             : Tu aplicación con etiquetas PWA, botón automático "Instalar App" y registro del Service Worker.
+- manifest.json          : Configuración de íconos, nombre, colores y pantalla completa (standalone).
+- sw.js                  : Service Worker (caché inteligente de la app sin interferir con Firebase Firestore/Auth).
+- icon-192.png           : Ícono estándar 192x192.
+- icon-512.png           : Ícono alta resolución 512x512.
+- icon-512-maskable.png  : Ícono adaptable para Android (evita recortes en íconos redondos/cuadrados).
+
+PASOS PARA PUBLICAR E INSTALAR:
+1. Sube estos 6 archivos juntos a la raíz de tu repositorio de GitHub y activa GitHub Pages
+   (Settings -> Pages -> Deploy from a branch -> main / root).
+2. En Firebase Console (proyecto oportunidades-e6738):
+   Ve a Authentication -> Settings -> Authorized domains y verifica que tu dominio de GitHub Pages
+   esté agregado (ej: tu-usuario.github.io).
+3. Abre la URL HTTPS desde el celular:
+   - Android (Chrome): Aparecerá automáticamente el aviso "Instalar OportuniTech" abajo (o en menú ⋮ -> Instalar aplicación).
+   - iPhone (Safari): Toca el botón Compartir -> "Agregar a inicio".
+4. (Opcional - Generar .APK):
+   Si necesitas un archivo .apk instalable, pega tu URL HTTPS en https://www.pwabuilder.com/
+   -> Package for Stores -> Android -> descargar paquete APK.

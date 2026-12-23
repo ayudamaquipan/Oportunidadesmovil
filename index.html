@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OportuniTech — Plataforma de Oportunidades y Comisiones</title>
+  <!-- Configuración PWA (App Móvil Instalable) -->
+  <meta name="description" content="Plataforma móvil de registro y seguimiento de oportunidades de negocio y comisiones en terreno." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OportuniTech" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    @media all and (display-mode: standalone) {
+      header {
+        padding-top: env(safe-area-inset-top);
+      }
+      body {
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       PANTALLA 0: CARGANDO SESIÓN
+  ========================================================== -->
+  <div id="screen-loading" class="fixed inset-0 z-50 bg-slate-900 flex flex-col items-center justify-center text-white p-6">
+    <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 animate-pulse mb-4">
+      <i data-lucide="briefcase" class="w-6 h-6 text-white"></i>
+    </div>
+    <h2 class="text-lg font-bold tracking-tight">OportuniTech</h2>
+    <p id="loading-text" class="text-xs text-slate-400 mt-1">Conectando con Firebase...</p>
+  </div>
+
+  <!-- =========================================================
+       PANTALLA 1: GUÍA DE CONFIGURACIÓN FIREBASE (SI FALTAN KEYS)
+  ========================================================== -->
+  <div id="screen-setup" class="hidden min-h-screen bg-slate-900 text-white flex items-center justify-center p-4 sm:p-6">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+          <i data-lucide="flame" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold">Configuración de Firebase pendiente</h1>
+          <p class="text-xs text-slate-400">Conecta tu proyecto de Firebase para activar autenticación y base de datos en tiempo real.</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 space-y-3 text-sm text-slate-300">
+        <p class="font-semibold text-white">Pasos rápidos:</p>
+        <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm leading-relaxed">
+          <li>Crea un proyecto en <strong class="text-indigo-400">console.firebase.google.com</strong> y registra una app Web.</li>
+          <li>Activa <strong class="text-white">Authentication → Correo electrónico y contraseña</strong>.</li>
+          <li>Crea <strong class="text-white">Cloud Firestore</strong> y aplica las reglas de seguridad por roles.</li>
+          <li>Abre este archivo <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>, busca <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">MANUAL_FIREBASE_CONFIG</code> y reemplaza los valores de ejemplo por tus credenciales reales.</li>
+          <li>Sube <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400">index.html</code> a tu repositorio de GitHub y activa <strong class="text-white">GitHub Pages</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-700">
+        <span>Firebase Modular SDK v10.12.2</span>
+        <span>Listo para GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PANTALLA 2: LOGIN (EMAIL Y CONTRASEÑA)
+  ========================================================== -->
+  <div id="screen-login" class="hidden min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8 border border-slate-200/80 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-600/30">
+          <i data-lucide="briefcase" class="w-6 h-6"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">OportuniTech</h1>
+        <p class="text-xs text-slate-500">Plataforma Corporativa de Oportunidades y Comisiones</p>
+      </div>
+
+      <form id="form-login" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Correo electrónico</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="login-email" type="email" required autocomplete="email" placeholder="nombre@empresa.cl" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Contraseña</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-10 pr-11 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+            <button type="button" id="btn-toggle-pass" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl p-3 font-medium"></div>
+
+        <button id="btn-login-submit" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Iniciar Sesión</span>
+        </button>
+      </form>
+
+      <div class="text-center pt-2 border-t border-slate-100">
+        <button type="button" id="btn-forgot-pass" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PANTALLA 3: USUARIO SIN PERFIL O INACTIVO
+  ========================================================== -->
+  <div id="screen-unauthorized" class="hidden min-h-screen bg-slate-900 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 text-center space-y-5">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+        <i data-lucide="shield-alert" class="w-7 h-7"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">Acceso pendiente / No autorizado</h2>
+        <p id="unauth-message" class="text-sm text-slate-500 mt-1.5">
+          Tu cuenta inició sesión correctamente, pero aún no tiene un perfil activo en el sistema. Solicita a un administrador que habilite tu acceso.
+        </p>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-left space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tu UID de Firebase</span>
+          <button type="button" id="btn-copy-uid" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copiar UID</span>
+          </button>
+        </div>
+        <p id="unauth-uid" class="font-mono text-xs text-slate-800 break-all bg-white p-2 rounded-lg border border-slate-200"></p>
+        <p id="unauth-email" class="text-xs text-slate-500"></p>
+      </div>
+
+      <button type="button" id="btn-unauth-logout" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span>Cerrar Sesión</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PANTALLA 4: APLICACIÓN PRINCIPAL (AUTENTICADA)
+  ========================================================== -->
+  <div id="screen-app" class="hidden flex-1 flex flex-col">
+    <!-- Barra Superior -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+          <!-- Logo + Estado RT -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i data-lucide="briefcase" class="w-5 h-5 text-white"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1 class="text-base font-bold tracking-tight leading-tight">OportuniTech</h1>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold border border-emerald-500/30">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    En vivo
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-400">Gestión de Oportunidades y Comisiones</p>
+              </div>
+            </div>
+
+            <!-- Botón Salir móvil -->
+            <button type="button" onclick="window.appActions.logout()" class="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 text-xs font-semibold transition">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Salir</span>
+            </button>
+          </div>
+
+          <!-- Navegación Dinámica según Rol -->
+          <nav id="main-nav" class="flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 overflow-x-auto gap-1"></nav>
+
+          <!-- Badge Usuario + Salir Desktop -->
+          <div class="hidden lg:flex items-center gap-3">
+            <div class="text-right">
+              <p id="header-user-name" class="text-xs font-bold text-white leading-tight"></p>
+              <span id="header-user-role" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mt-0.5"></span>
+            </div>
+            <button type="button" onclick="window.appActions.logout()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Salir</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- =====================================================
+           VISTA A: MIS OPORTUNIDADES (TÉCNICO / ADMIN)
+      ====================================================== -->
+      <section id="view-mis-oportunidades" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Mis Oportunidades de Negocio</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Registra oportunidades detectadas en terreno y sigue el estado de tus comisiones.</p>
+          </div>
+          <button type="button" onclick="window.appActions.openNewOppModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-xl shadow-md shadow-indigo-600/20 transition text-sm">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>+ Nueva Oportunidad</span>
+          </button>
+        </div>
+
+        <!-- KPIs Personales -->
+        <div id="tech-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Listado Personal -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-indigo-600"></i>
+              <span>Historial Reportado</span>
+            </h3>
+            <span id="tech-list-count" class="text-xs font-medium text-slate-500"></span>
+          </div>
+          <div id="tech-opp-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VISTA B: PANEL COMERCIAL (COMERCIAL / ADMIN)
+      ====================================================== -->
+      <section id="view-comercial" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Panel de Gestión Comercial</h2>
+            <p class="text-xs text-slate-500">Revisa oportunidades de terreno, actualiza estados y asigna comisiones.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.appActions.exportAllCSV()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Exportar CSV</span>
+            </button>
+            <button type="button" onclick="window.appActions.openNewOppModal()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>+ Nueva Oportunidad</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 KPIs Globales -->
+        <div id="commercial-kpis" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5"></div>
+
+        <!-- Filtros -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="lg:col-span-2 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="filter-search" type="text" oninput="window.appActions.renderCommercial()" placeholder="Buscar código, cliente, RUT, equipo o contacto..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <select id="filter-status" onchange="window.appActions.renderCommercial()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 outline-none">
+              <option value="">Todos los estados</option>
+              <option value="Nueva">Nueva</option>
+              <option value="En Revisión">En Revisión</option>
+              <option value="Contactado">Contactado</option>
+              <option value="Cotizado">Cotizado</option>
+              <option value="Ganada">Ganada</option>
+              <option value="Perdida">Perdida</option>
+            </select>
+            <select id="filter-type" onchange="window.appActions.renderCommercial()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 outline-none">
+              <option value="">Todos los tipos</option>
+              <option value="Contrato de Mantenimiento">Contrato de Mantenimiento</option>
+              <option value="Reparación de Equipo">Reparación de Equipo</option>
+              <option value="Asistencia Técnica">Asistencia Técnica</option>
+              <option value="Venta de Repuestos">Venta de Repuestos</option>
+              <option value="Venta de Equipo Nuevo">Venta de Equipo Nuevo</option>
+              <option value="Otro">Otro</option>
+            </select>
+            <select id="filter-tech" onchange="window.appActions.renderCommercial()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 outline-none">
+              <option value="">Todos los técnicos</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span id="commercial-results-count">Mostrando 0 oportunidades</span>
+            <button type="button" onclick="window.appActions.clearFilters()" class="text-indigo-600 hover:text-indigo-800 font-semibold">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <!-- Tabla Desktop + Tarjetas Móvil -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="hidden lg:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3.5 px-4">Código / Fecha</th>
+                  <th class="py-3.5 px-4">Cliente &amp; Equipo</th>
+                  <th class="py-3.5 px-4">Tipo &amp; Urgencia</th>
+                  <th class="py-3.5 px-4">Técnico / Comercial</th>
+                  <th class="py-3.5 px-4">Estado</th>
+                  <th class="py-3.5 px-4 text-right">Monto / Comisión</th>
+                  <th class="py-3.5 px-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="commercial-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="commercial-cards-body" class="lg:hidden divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VISTA C: REPORTE DE COMISIONES (COMERCIAL / ADMIN)
+      ====================================================== -->
+      <section id="view-reportes" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="award" class="w-5 h-5 text-emerald-600"></i>
+              <span>Reporte de Comisiones por Técnico</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Resumen de conversión, ventas ganadas y estado de pago de comisiones.</p>
+          </div>
+          <button type="button" onclick="window.appActions.exportCommissionsCSV()" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition text-xs">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Exportar Reporte CSV</span>
+          </button>
+        </div>
+
+        <div id="report-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3.5 px-5">Técnico</th>
+                  <th class="py-3.5 px-4 text-center">Enviadas</th>
+                  <th class="py-3.5 px-4 text-center">Ganadas</th>
+                  <th class="py-3.5 px-4 text-center">Conversión</th>
+                  <th class="py-3.5 px-4 text-right">Ventas Ganadas</th>
+                  <th class="py-3.5 px-4 text-right">Comisión Total</th>
+                  <th class="py-3.5 px-4 text-right">Pagada</th>
+                  <th class="py-3.5 px-5 text-right">Pendiente</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VISTA D: GESTIÓN DE USUARIOS (SOLO ADMIN)
+      ====================================================== -->
+      <section id="view-usuarios" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
+              <span>Gestión de Usuarios y Roles</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Crea cuentas para técnicos, comerciales y administradores sin cerrar tu sesión.</p>
+          </div>
+          <button type="button" onclick="window.appActions.openCreateUserModal()" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition text-xs">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>+ Nuevo Usuario</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3.5 px-5">Usuario</th>
+                  <th class="py-3.5 px-4">Correo / Teléfono</th>
+                  <th class="py-3.5 px-4">Rol</th>
+                  <th class="py-3.5 px-4">Estado</th>
+                  <th class="py-3.5 px-5 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: NUEVA OPORTUNIDAD (NO SE CIERRA AL CLIC AFUERA)
+  ========================================================== -->
+  <div id="modal-new-opp" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8 overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">Nueva Oportunidad de Negocio</h3>
+            <p class="text-xs text-slate-400">Se registrará a nombre de tu cuenta activa</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.appActions.closeNewOppModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-new-opp" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tipo de oportunidad *</label>
+            <select id="new-tipo" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Contrato de Mantenimiento">Contrato de Mantenimiento</option>
+              <option value="Reparación de Equipo">Reparación de Equipo</option>
+              <option value="Asistencia Técnica">Asistencia Técnica</option>
+              <option value="Venta de Repuestos">Venta de Repuestos</option>
+              <option value="Venta de Equipo Nuevo">Venta de Equipo Nuevo</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Urgencia *</label>
+            <select id="new-urgencia" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Baja">Baja</option>
+              <option value="Media" selected>Media</option>
+              <option value="Alta">Alta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Cliente / Empresa *</label>
+            <input id="new-cliente" type="text" required placeholder="Ej. Clínica Santa María" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">RUT Cliente (Opcional)</label>
+            <input id="new-rut" type="text" placeholder="Ej. 76.123.456-7" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nombre de contacto *</label>
+            <input id="new-contacto" type="text" required placeholder="Ej. Patricia Morales" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Teléfono / Correo *</label>
+            <input id="new-telefono" type="text" required placeholder="Ej. +56 9 8421 3300" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Equipo / Modelo / N° Serie</label>
+            <input id="new-equipo" type="text" placeholder="Ej. Compresor Atlas Copco GA-15 / SN: AC9921" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Monto Est. (CLP)</label>
+            <input id="new-monto-estimado" type="number" min="0" step="1000" placeholder="Ej. 850000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Descripción de la necesidad detectada *</label>
+          <textarea id="new-descripcion" rows="3" required placeholder="Detalla el hallazgo en terreno, repuestos requeridos o interés del cliente..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <!-- Evidencia Fotográfica -->
+        <div class="space-y-3 pt-1">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="camera" class="w-4 h-4 text-indigo-600"></i>
+              <span>Evidencia Fotográfica</span>
+            </label>
+            <span id="new-photos-meta" class="text-[11px] font-semibold text-slate-500">0/6 fotos • 0 KB / 750 KB</span>
+          </div>
+
+          <div
+            id="new-photos-dropzone"
+            ondragover="window.appActions.onDragOver(event)"
+            ondragleave="window.appActions.onDragLeave(event)"
+            ondrop="window.appActions.onDropNewPhotos(event)"
+            class="border-2 border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50/70 text-center transition hover:border-indigo-400"
+          >
+            <p class="text-xs text-slate-600">Arrastra imágenes aquí o selecciona desde tu dispositivo</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Compresión automática WebP/JPEG (máx. 800px • hasta 6 fotos / 750 KB total)</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+              <button type="button" onclick="document.getElementById('new-photos-input').click()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-sm transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span>Galería</span>
+              </button>
+              <button type="button" onclick="document.getElementById('new-camera-input').click()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span>Tomar Foto</span>
+              </button>
+            </div>
+            <input id="new-photos-input" type="file" accept="image/*" multiple class="hidden" onchange="window.appActions.onSelectNewPhotos(this.files)" />
+            <input id="new-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="window.appActions.onSelectNewPhotos(this.files)" />
+          </div>
+
+          <div id="new-photos-preview" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <button type="button" onclick="window.appActions.closeNewOppModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">Cancelar</button>
+          <button id="btn-submit-new-opp" type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Enviar Oportunidad</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: GESTIONAR OPORTUNIDAD (COMERCIAL / ADMIN)
+       NO SE CIERRA AL CLIC AFUERA
+  ========================================================== -->
+  <div id="modal-manage-opp" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl my-6 overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <span id="manage-codigo" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold"></span>
+          <div>
+            <h3 id="manage-cliente" class="font-bold text-base leading-tight"></h3>
+            <p id="manage-subtitulo" class="text-xs text-slate-400"></p>
+          </div>
+        </div>
+        <button type="button" onclick="window.appActions.closeManageModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Columna Izquierda: Antecedentes, Fotos y Bitácora -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3 text-sm">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Antecedentes del Técnico</h4>
+              <span id="manage-urgencia-badge"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><p class="text-xs text-slate-500">Técnico</p><p id="manage-tecnico" class="font-semibold text-slate-800"></p></div>
+              <div><p class="text-xs text-slate-500">RUT Cliente</p><p id="manage-rut" class="font-medium text-slate-800"></p></div>
+              <div><p class="text-xs text-slate-500">Contacto</p><p id="manage-contacto" class="font-medium text-slate-800"></p></div>
+              <div><p class="text-xs text-slate-500">Teléfono / Correo</p><p id="manage-telefono" class="font-medium text-slate-800 break-all"></p></div>
+              <div class="col-span-2"><p class="text-xs text-slate-500">Equipo</p><p id="manage-equipo" class="font-medium text-slate-800"></p></div>
+              <div class="col-span-2">
+                <p class="text-xs text-slate-500">Descripción</p>
+                <p id="manage-descripcion" class="text-slate-700 bg-white p-3 rounded-xl border border-slate-200 mt-1 text-sm"></p>
+              </div>
+              <div class="col-span-2 flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-200/70">
+                <span>Estimado técnico: <strong id="manage-estimado" class="text-slate-700"></strong></span>
+                <span id="manage-fecha"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Galería Evidencia -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="images" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span>Evidencia Fotográfica</span>
+                <span id="manage-photos-meta" class="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">0/6</span>
+              </h4>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="document.getElementById('manage-photos-input').click()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Agregar</span>
+                </button>
+                <button type="button" onclick="document.getElementById('manage-camera-input').click()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold sm:hidden">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <input id="manage-photos-input" type="file" accept="image/*" multiple class="hidden" onchange="window.appActions.onSelectManagePhotos(this.files)" />
+              <input id="manage-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="window.appActions.onSelectManagePhotos(this.files)" />
+            </div>
+            <div id="manage-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Bitácora de Seguimiento -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Bitácora de Seguimiento</span>
+            </h4>
+            <div class="flex gap-2">
+              <input id="manage-log-input" type="text" placeholder="Ej. Se llamó al cliente, solicita cotización formal..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" onclick="window.appActions.addSeguimientoNote()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition shrink-0">Agregar</button>
+            </div>
+            <div id="manage-logs-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Gestión Comercial y Calculadora Comisión -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ejecutivo Comercial</label>
+              <select id="manage-comercial" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Estado de la Propuesta</label>
+              <select id="manage-estado" onchange="window.appActions.onManageCalcChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Nueva">Nueva</option>
+                <option value="En Revisión">En Revisión</option>
+                <option value="Contactado">Contactado</option>
+                <option value="Cotizado">Cotizado</option>
+                <option value="Ganada">Ganada</option>
+                <option value="Perdida">Perdida</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Monto Final de Venta (CLP)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+              <input id="manage-monto-final" type="number" min="0" step="1000" oninput="window.appActions.onManageCalcChange()" placeholder="0" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Calculadora de Comisión -->
+          <div id="commission-box" class="rounded-2xl p-4 border-2 transition-all space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="coins" class="w-5 h-5 text-emerald-600"></i>
+                <h4 class="text-sm font-bold text-slate-800">Comisión para el Técnico</h4>
+              </div>
+              <span id="commission-status-hint" class="text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-white/80 p-1 rounded-xl border border-slate-200">
+              <button type="button" id="btn-comm-porcentaje" onclick="window.appActions.setCommType('porcentaje')" class="py-1.5 px-3 rounded-lg text-xs font-semibold transition">Porcentaje (%)</button>
+              <button type="button" id="btn-comm-fijo" onclick="window.appActions.setCommType('fijo')" class="py-1.5 px-3 rounded-lg text-xs font-semibold transition">Monto Fijo ($ CLP)</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div id="wrap-comm-porcentaje">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Porcentaje (%)</label>
+                <div class="relative">
+                  <input id="manage-comm-pct" type="number" min="0" max="100" step="0.5" oninput="window.appActions.onManageCalcChange()" class="w-full pl-3.5 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">%</span>
+                </div>
+              </div>
+              <div id="wrap-comm-fijo" class="hidden">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Monto Fijo (CLP)</label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+                  <input id="manage-comm-fijo" type="number" min="0" step="1000" oninput="window.appActions.onManageCalcChange()" class="w-full pl-8 pr-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+              <div class="flex flex-col justify-end">
+                <label class="flex items-center justify-between bg-white border border-slate-300 rounded-xl px-3 py-2 cursor-pointer">
+                  <span class="text-xs font-semibold text-slate-700">Comisión Pagada</span>
+                  <input id="manage-comm-pagada" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-3 border border-emerald-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">Comisión asignada:</span>
+              <span id="manage-comm-preview" class="text-lg font-extrabold text-emerald-600">$0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <button id="btn-delete-opp" type="button" onclick="window.appActions.openDeleteConfirm()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Eliminar</span>
+        </button>
+        <div class="flex items-center gap-3 ml-auto">
+          <button type="button" onclick="window.appActions.closeManageModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-white transition">Cancelar</button>
+          <button id="btn-save-manage" type="button" onclick="window.appActions.saveManageOpp()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Guardar Cambios</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: DETALLE SOLO LECTURA (PARA TÉCNICO)
+  ========================================================== -->
+  <div id="modal-detail-opp" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8 overflow-hidden border border-slate-200 flex flex-col max-h-[88vh]">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <span id="detail-codigo" class="text-xs font-bold text-indigo-300"></span>
+          <h3 id="detail-cliente" class="font-bold text-base"></h3>
+        </div>
+        <button type="button" onclick="window.appActions.closeDetailModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detail-body" class="p-6 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: CREAR NUEVO USUARIO (ADMIN)
+  ========================================================== -->
+  <div id="modal-create-user" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base">Crear Nuevo Usuario</h3>
+        <button type="button" onclick="window.appActions.closeCreateUserModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-create-user" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo *</label>
+          <input id="cu-nombre" type="text" required placeholder="Ej. Carlos Muñoz" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico *</label>
+          <input id="cu-email" type="email" required placeholder="cmunoz@empresa.cl" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña inicial (mín. 6 caracteres) *</label>
+          <input id="cu-password" type="password" minlength="6" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Rol *</label>
+            <select id="cu-rol" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="tecnico">Técnico</option>
+              <option value="comercial">Comercial</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono</label>
+            <input id="cu-telefono" type="text" placeholder="+56 9..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="window.appActions.closeCreateUserModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Cancelar</button>
+          <button id="btn-submit-create-user" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Crear Usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: EDITAR USUARIO (ADMIN)
+  ========================================================== -->
+  <div id="modal-edit-user" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base">Editar Usuario</h3>
+        <button type="button" onclick="window.appActions.closeEditUserModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-edit-user" class="p-6 space-y-4">
+        <input id="eu-uid" type="hidden" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo *</label>
+          <input id="eu-nombre" type="text" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono</label>
+          <input id="eu-telefono" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Rol</label>
+            <select id="eu-rol" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="tecnico">Técnico</option>
+              <option value="comercial">Comercial</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-end">
+            <label class="flex items-center justify-between bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-700">Activo</span>
+              <input id="eu-activo" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="window.appActions.closeEditUserModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 6: CONFIRMAR ELIMINACIÓN (ADMIN)
+  ========================================================== -->
+  <div id="modal-delete-confirm" class="fixed inset-0 z-[55] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900">¿Eliminar oportunidad?</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Esta acción eliminará permanentemente el registro de Firestore.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="window.appActions.closeDeleteConfirm()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Cancelar</button>
+        <button type="button" onclick="window.appActions.confirmDeleteOpp()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 7: LIGHTBOX PANTALLA COMPLETA
+  ========================================================== -->
+  <div id="modal-lightbox" class="fixed inset-0 z-[60] hidden bg-slate-950/95 backdrop-blur-md flex flex-col">
+    <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 text-white border-b border-white/10 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="lightbox-counter" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold shrink-0">1 de 1</span>
+        <p id="lightbox-caption" class="text-sm font-medium text-slate-200 truncate"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="window.appActions.downloadLightbox()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Descargar</span>
+        </button>
+        <button type="button" onclick="window.appActions.closeLightbox()" class="p-2 rounded-lg bg-white/10 hover:bg-rose-600 text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 relative flex items-center justify-center p-4 sm:p-8 overflow-hidden select-none">
+      <button id="lightbox-prev" type="button" onclick="window.appActions.lightboxPrev()" class="absolute left-3 sm:left-6 z-10 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white border border-white/15 transition">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Evidencia" class="max-h-full max-w-full object-contain rounded-xl shadow-2xl" />
+      <button id="lightbox-next" type="button" onclick="window.appActions.lightboxNext()" class="absolute right-3 sm:right-6 z-10 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white border border-white/15 transition">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenedor de Toasts -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================
+       MÓDULO PRINCIPAL FIREBASE (SDK v10.12.2)
+  ========================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      sendPasswordResetEmail,
+      createUserWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================
+    // 1. CONFIGURACIÓN DE FIREBASE
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBWcy9wmItfFF7o5oc-gZf65cu56E4K1zY",
+      authDomain: "oportunidades-e6738.firebaseapp.com",
+      projectId: "oportunidades-e6738",
+      storageBucket: "oportunidades-e6738.firebasestorage.app",
+      messagingSenderId: "155361870673",
+      appId: "1:155361870673:web:4417494d502756eeb78970"
+    };
+
+    // Constantes UI y límites Firestore
+    const MAX_PHOTOS = 6;
+    const MAX_TOTAL_PHOTOS_KB = 750;
+
+    const STATUS_STYLES = {
+      'Nueva': 'bg-slate-100 text-slate-700 border-slate-200',
+      'En Revisión': 'bg-sky-50 text-sky-700 border-sky-200',
+      'Contactado': 'bg-amber-50 text-amber-700 border-amber-200',
+      'Cotizado': 'bg-purple-50 text-purple-700 border-purple-200',
+      'Ganada': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      'Perdida': 'bg-rose-50 text-rose-700 border-rose-200'
+    };
+
+    const URGENCY_STYLES = {
+      'Baja': 'bg-slate-100 text-slate-600',
+      'Media': 'bg-amber-100 text-amber-700',
+      'Alta': 'bg-rose-100 text-rose-700'
+    };
+
+    const ROLE_BADGE = {
+      'tecnico': { label: 'Técnico', cls: 'bg-sky-500/20 text-sky-300 border border-sky-500/30' },
+      'comercial': { label: 'Comercial', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' },
+      'admin': { label: 'Admin', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }
+    };
+
+    // Estado en memoria
+    let app, auth, db;
+    let currentUser = null;
+    let currentUserProfile = null;
+    let currentView = '';
+    let opportunities = [];
+    let allUsers = [];
+    let unsubOpps = null;
+    let unsubUsers = null;
+
+    let newOppPhotos = [];
+    let editingOppId = null;
+    let currentCommType = 'porcentaje';
+    let lightboxState = { photos: [], index: 0 };
+
+    // =========================================================
+    // 2. UTILIDADES
+    // =========================================================
+    const formatCLP = (val) => '$' + Math.round(Number(val) || 0).toLocaleString('es-CL');
+
+    const escapeHTML = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const formatDate = (iso) => {
+      if (!iso) return '-';
+      try {
+        return new Date(iso).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' });
+      } catch { return iso; }
+    };
+
+    const formatDateTime = (iso) => {
+      if (!iso) return '-';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short' }) + ' ' +
+               d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      } catch { return iso; }
+    };
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-slate-800 text-white',
+        warning: 'bg-amber-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : (type === 'error' ? 'alert-circle' : 'info')}" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(msg)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    function showScreen(name) {
+      ['screen-loading', 'screen-setup', 'screen-login', 'screen-unauthorized', 'screen-app'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== name);
+      });
+      lucide.createIcons();
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('UID copiado al portapapeles.');
+      } catch {
+        showToast('No se pudo copiar automáticamente.', 'warning');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================
+    // 3. COMPRESIÓN DE IMÁGENES (MÁX 800PX, CALIDAD 0.68)
+    // =========================================================
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('El archivo seleccionado no es una imagen.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Error leyendo la imagen.'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('No se pudo decodificar la imagen.'));
+          img.onload = () => {
+            const MAX_DIM = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > MAX_DIM) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+            else if (h >= w && h > MAX_DIM) { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+            let dataUrl = canvas.toDataURL('image/webp', 0.68);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+            }
+            const sizeKB = Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024));
+            resolve({
+              id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              dataUrl,
+              caption: '',
+              sizeKB
+            });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const totalPhotosKB = (arr) => (arr || []).reduce((sum, p) => sum + (Number(p.sizeKB) || 0), 0);
+
+    // =========================================================
+    // 4. INICIALIZACIÓN FIREBASE Y AUTENTICACIÓN
+    // =========================================================
+    if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey === "PEGA_AQUI_TU_API_KEY") {
+      showScreen('screen-setup');
+    } else {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+
+      onAuthStateChanged(auth, async (user) => {
+        cleanupListeners();
+        if (!user) {
+          currentUser = null;
+          currentUserProfile = null;
+          showScreen('screen-login');
+          return;
+        }
+
+        currentUser = user;
+        document.getElementById('loading-text').textContent = 'Verificando perfil y permisos...';
+        showScreen('screen-loading');
+
+        try {
+          const userSnap = await getDoc(doc(db, 'usuarios', user.uid));
+          if (!userSnap.exists() || userSnap.data().activo === false) {
+            document.getElementById('unauth-uid').textContent = user.uid;
+            document.getElementById('unauth-email').textContent = `Correo: ${user.email}`;
+            document.getElementById('unauth-message').textContent = !userSnap.exists()
+              ? 'Tu cuenta inició sesión correctamente, pero aún no tiene un perfil asignado en la colección "usuarios" de Firestore.'
+              : 'Tu cuenta se encuentra desactivada. Contacta al administrador.';
+            showScreen('screen-unauthorized');
+            return;
+          }
+
+          currentUserProfile = { uid: user.uid, ...userSnap.data() };
+          initAuthenticatedUI();
+        } catch (err) {
+          console.error(err);
+          showToast('Error al verificar tu perfil: ' + err.message, 'error');
+          document.getElementById('unauth-uid').textContent = user.uid;
+          document.getElementById('unauth-email').textContent = `Correo: ${user.email}`;
+          showScreen('screen-unauthorized');
+        }
+      });
+    }
+
+    function cleanupListeners() {
+      if (unsubOpps) { unsubOpps(); unsubOpps = null; }
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+      opportunities = [];
+      allUsers = [];
+    }
+
+    // Eventos de Login
+    document.getElementById('btn-toggle-pass').addEventListener('click', () => {
+      const inp = document.getElementById('login-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      const btn = document.getElementById('btn-login-submit');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Ingresando...</span>';
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        let msg = 'Correo o contraseña incorrectos.';
+        if (err.code === 'auth/too-many-requests') msg = 'Demasiados intentos. Intenta más tarde.';
+        else if (err.code === 'auth/invalid-email') msg = 'El formato del correo no es válido.';
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Iniciar Sesión</span>';
+        lucide.createIcons();
+      }
+    });
+
+    document.getElementById('btn-forgot-pass').addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value.trim();
+      if (!email) {
+        showToast('Ingresa tu correo electrónico arriba para enviar el enlace de recuperación.', 'warning');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast(`Correo de restablecimiento enviado a ${email}.`);
+      } catch (err) {
+        showToast('No se pudo enviar el correo: ' + err.message, 'error');
+      }
+    });
+
+    document.getElementById('btn-copy-uid').addEventListener('click', () => {
+      copyTextFallback(document.getElementById('unauth-uid').textContent);
+    });
+
+    document.getElementById('btn-unauth-logout').addEventListener('click', () => signOut(auth));
+
+    // =========================================================
+    // 5. INICIALIZACIÓN DE INTERFAZ Y SUSCRIPCIONES POR ROL
+    // =========================================================
+    function initAuthenticatedUI() {
+      const rol = currentUserProfile.rol;
+      document.getElementById('header-user-name').textContent = currentUserProfile.nombre || currentUser.email;
+      const rb = ROLE_BADGE[rol] || ROLE_BADGE.tecnico;
+      const roleEl = document.getElementById('header-user-role');
+      roleEl.textContent = rb.label;
+      roleEl.className = `inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mt-0.5 ${rb.cls}`;
+
+      // Construir pestañas según rol
+      const tabs = [];
+      if (rol === 'tecnico') {
+        tabs.push({ id: 'mis-oportunidades', label: 'Mis Oportunidades', icon: 'wrench' });
+      } else if (rol === 'comercial') {
+        tabs.push({ id: 'comercial', label: 'Panel Comercial', icon: 'line-chart' });
+        tabs.push({ id: 'reportes', label: 'Comisiones', icon: 'award' });
+      } else if (rol === 'admin') {
+        tabs.push({ id: 'comercial', label: 'Panel Comercial', icon: 'line-chart' });
+        tabs.push({ id: 'mis-oportunidades', label: 'Mis Oportunidades', icon: 'wrench' });
+        tabs.push({ id: 'reportes', label: 'Comisiones', icon: 'award' });
+        tabs.push({ id: 'usuarios', label: 'Usuarios', icon: 'users' });
+      }
+
+      const nav = document.getElementById('main-nav');
+      nav.innerHTML = tabs.map(t => `
+        <button id="nav-${t.id}" type="button" onclick="window.appActions.switchView('${t.id}')" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">
+          <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      // Suscripción a Firestore con aislamiento estricto para técnicos
+      const oppRef = collection(db, 'oportunidades');
+      const oppQuery = rol === 'tecnico'
+        ? query(oppRef, where('tecnicoUid', '==', currentUser.uid))
+        : oppRef;
+
+      unsubOpps = onSnapshot(oppQuery, (snap) => {
+        opportunities = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        renderActiveView();
+      }, (err) => {
+        console.error('Error Firestore oportunidades:', err);
+        showToast('Error de permisos al leer oportunidades.', 'error');
+      });
+
+      // Si es comercial o admin, escuchar colección usuarios (para filtros, ejecutivos y gestión)
+      if (rol === 'comercial' || rol === 'admin') {
+        unsubUsers = onSnapshot(collection(db, 'usuarios'), (snap) => {
+          allUsers = snap.docs
+            .map(d => ({ uid: d.id, ...d.data() }))
+            .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+          populateCommercialFilters();
+          if (currentView === 'usuarios') renderUsersView();
+        }, (err) => {
+          console.error('Error Firestore usuarios:', err);
+        });
+      }
+
+      showScreen('screen-app');
+      switchView(tabs[0].id);
+    }
+
+    function switchView(viewId) {
+      currentView = viewId;
+      ['mis-oportunidades', 'comercial', 'reportes', 'usuarios'].forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (sec) sec.classList.toggle('hidden', v !== viewId);
+        if (navBtn) {
+          if (v === viewId) {
+            navBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+            navBtn.classList.remove('text-slate-300', 'hover:text-white');
+          } else {
+            navBtn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+            navBtn.classList.add('text-slate-300', 'hover:text-white');
+          }
+        }
+      });
+      renderActiveView();
+    }
+
+    function renderActiveView() {
+      if (currentView === 'mis-oportunidades') renderMyOpportunitiesView();
+      if (currentView === 'comercial') renderCommercialView();
+      if (currentView === 'reportes') renderReportsView();
+      if (currentView === 'usuarios') renderUsersView();
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 6. VISTA: MIS OPORTUNIDADES (TÉCNICO / ADMIN)
+    // =========================================================
+    function renderMyOpportunitiesView() {
+      const myOpps = opportunities.filter(o => o.tecnicoUid === currentUser.uid);
+      const total = myOpps.length;
+      const inProgress = myOpps.filter(o => ['Nueva', 'En Revisión', 'Contactado', 'Cotizado'].includes(o.estado)).length;
+      const won = myOpps.filter(o => o.estado === 'Ganada');
+      const totalComm = won.reduce((s, o) => s + (Number(o.comisionMonto) || 0), 0);
+      const paidComm = won.filter(o => o.comisionPagada).reduce((s, o) => s + (Number(o.comisionMonto) || 0), 0);
+      const pendingComm = totalComm - paidComm;
+
+      document.getElementById('tech-kpis').innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Enviadas</p>
+          <p class="text-2xl font-extrabold text-slate-800 mt-1">${total}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">En Gestión</p>
+          <p class="text-2xl font-extrabold text-indigo-600 mt-1">${inProgress}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Ganadas</p>
+          <p class="text-2xl font-extrabold text-emerald-600 mt-1">${won.length}</p>
+        </div>
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-md shadow-emerald-600/20">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-emerald-100">Comisión Total Ganada</p>
+            <i data-lucide="coins" class="w-4 h-4 text-emerald-200"></i>
+          </div>
+          <p class="text-2xl font-extrabold mt-1">${formatCLP(totalComm)}</p>
+          <p class="text-[11px] text-emerald-100/90 mt-1">Pagada: ${formatCLP(paidComm)} • Pend: ${formatCLP(pendingComm)}</p>
+        </div>
+      `;
+
+      document.getElementById('tech-list-count').textContent = `${total} registro(s)`;
+      const listEl = document.getElementById('tech-opp-list');
+
+      if (myOpps.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <i data-lucide="inbox" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+            <p class="text-slate-600 font-semibold">Aún no has registrado oportunidades</p>
+            <p class="text-xs text-slate-400 mt-1">Presiona "+ Nueva Oportunidad" para enviar tu primer dato comercial.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = myOpps.map(o => {
+        const stCls = STATUS_STYLES[o.estado] || STATUS_STYLES['Nueva'];
+        const urgCls = URGENCY_STYLES[o.urgencia] || URGENCY_STYLES['Media'];
+        const imgs = o.imagenes || [];
+        const isWon = o.estado === 'Ganada';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between gap-4 hover:border-indigo-200 transition">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">${escapeHTML(o.codigo)}</span>
+                    <span class="text-xs text-slate-400">${formatDate(o.createdAt)}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${urgCls}">${escapeHTML(o.urgencia)}</span>
+                    ${imgs.length > 0 ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700"><i data-lucide="camera" class="w-3 h-3 text-indigo-600"></i>${imgs.length}</span>` : ''}
+                  </div>
+                  <h3 class="font-bold text-slate-800 text-base mt-1.5">${escapeHTML(o.cliente)}</h3>
+                  <p class="text-xs text-slate-500">${escapeHTML(o.tipo)}</p>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${stCls}">${escapeHTML(o.estado)}</span>
+              </div>
+
+              ${o.equipo ? `<p class="text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100"><strong>Equipo:</strong> ${escapeHTML(o.equipo)}</p>` : ''}
+              <p class="text-sm text-slate-600 line-clamp-2">${escapeHTML(o.descripcion)}</p>
+
+              ${imgs.length > 0 ? `
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  ${imgs.map((p, idx) => `
+                    <button type="button" onclick="window.appActions.openLightboxByOpp('${o.id}', ${idx})" class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 shrink-0 hover:ring-2 hover:ring-indigo-500 transition">
+                      <img src="${p.dataUrl}" alt="${escapeHTML(p.caption || 'Foto')}" class="w-full h-full object-cover" />
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              ${isWon ? `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] font-semibold text-emerald-700 uppercase">Comisión Ganada</p>
+                    <p class="text-lg font-extrabold text-emerald-700">${formatCLP(o.comisionMonto)}</p>
+                  </div>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${o.comisionPagada ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
+                    ${o.comisionPagada ? 'Pagada' : 'Pendiente'}
+                  </span>
+                </div>
+              ` : ''}
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500">Comercial: <strong class="text-slate-700">${escapeHTML(o.comercialNombre || 'Sin asignar')}</strong></span>
+                <button type="button" onclick="window.appActions.openDetailModal('${o.id}')" class="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1">
+                  <span>Ver detalle y seguimiento</span>
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 7. VISTA: PANEL COMERCIAL (COMERCIAL / ADMIN)
+    // =========================================================
+    function populateCommercialFilters() {
+      const sel = document.getElementById('filter-tech');
+      if (!sel) return;
+      const prev = sel.value;
+      const techNames = Array.from(new Set([
+        ...allUsers.filter(u => u.rol === 'tecnico').map(u => u.nombre),
+        ...opportunities.map(o => o.tecnicoNombre)
+      ].filter(Boolean))).sort();
+
+      sel.innerHTML = '<option value="">Todos los técnicos</option>' +
+        techNames.map(n => `<option value="${escapeHTML(n)}" ${n === prev ? 'selected' : ''}>${escapeHTML(n)}</option>`).join('');
+    }
+
+    function renderCommercialView() {
+      populateCommercialFilters();
+      const total = opportunities.length;
+      const pending = opportunities.filter(o => o.estado === 'Nueva' || o.estado === 'En Revisión').length;
+      const followUp = opportunities.filter(o => o.estado === 'Contactado' || o.estado === 'Cotizado').length;
+      const won = opportunities.filter(o => o.estado === 'Ganada');
+      const closedSales = won.reduce((s, o) => s + (Number(o.montoFinal) || 0), 0);
+      const totalComm = won.reduce((s, o) => s + (Number(o.comisionMonto) || 0), 0);
+
+      document.getElementById('commercial-kpis').innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total</p>
+          <p class="text-2xl font-extrabold text-slate-800 mt-1">${total}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Por Revisar</p>
+          <p class="text-2xl font-extrabold text-sky-600 mt-1">${pending}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">En Seguimiento</p>
+          <p class="text-2xl font-extrabold text-amber-600 mt-1">${followUp}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Ganadas</p>
+          <p class="text-2xl font-extrabold text-emerald-600 mt-1">${won.length}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Ventas Cerradas</p>
+          <p class="text-lg font-extrabold text-slate-800 mt-1 truncate">${formatCLP(closedSales)}</p>
+        </div>
+        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 shadow-sm">
+          <p class="text-xs font-semibold text-emerald-700">Comisiones</p>
+          <p class="text-lg font-extrabold text-emerald-700 mt-1 truncate">${formatCLP(totalComm)}</p>
+        </div>
+      `;
+
+      const q = (document.getElementById('filter-search').value || '').toLowerCase().trim();
+      const fStatus = document.getElementById('filter-status').value;
+      const fType = document.getElementById('filter-type').value;
+      const fTech = document.getElementById('filter-tech').value;
+
+      const filtered = opportunities.filter(o => {
+        if (fStatus && o.estado !== fStatus) return false;
+        if (fType && o.tipo !== fType) return false;
+        if (fTech && o.tecnicoNombre !== fTech) return false;
+        if (q) {
+          const hay = `${o.codigo} ${o.cliente} ${o.rutCliente} ${o.equipo} ${o.contacto} ${o.descripcion}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('commercial-results-count').textContent = `Mostrando ${filtered.length} de ${total} oportunidades`;
+
+      const tbody = document.getElementById('commercial-table-body');
+      const cards = document.getElementById('commercial-cards-body');
+
+      if (filtered.length === 0) {
+        const empty = `<div class="p-10 text-center text-slate-500 text-sm">No se encontraron oportunidades.</div>`;
+        tbody.innerHTML = `<tr><td colspan="7">${empty}</td></tr>`;
+        cards.innerHTML = empty;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const stCls = STATUS_STYLES[o.estado] || STATUS_STYLES['Nueva'];
+        const urgCls = URGENCY_STYLES[o.urgencia] || URGENCY_STYLES['Media'];
+        const photoCount = (o.imagenes || []).length;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 align-top">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-indigo-600 text-xs">${escapeHTML(o.codigo)}</span>
+                ${photoCount > 0 ? `<button type="button" onclick="window.appActions.openLightboxByOpp('${o.id}', 0)" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-600 text-[11px] font-semibold"><i data-lucide="camera" class="w-3 h-3"></i>${photoCount}</button>` : ''}
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">${formatDate(o.createdAt)}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top max-w-xs">
+              <div class="font-semibold text-slate-800">${escapeHTML(o.cliente)}</div>
+              ${o.equipo ? `<div class="text-xs text-slate-400 truncate mt-0.5">${escapeHTML(o.equipo)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <div class="text-xs font-medium text-slate-700">${escapeHTML(o.tipo)}</div>
+              <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${urgCls}">${escapeHTML(o.urgencia)}</span>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <div class="text-xs font-semibold text-slate-700">${escapeHTML(o.tecnicoNombre)}</div>
+              <div class="text-xs text-slate-400 mt-0.5">Com: ${escapeHTML(o.comercialNombre || 'Sin asignar')}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full border ${stCls}">${escapeHTML(o.estado)}</span>
+            </td>
+            <td class="py-3.5 px-4 align-top text-right">
+              <div class="font-bold text-slate-800">${o.montoFinal ? formatCLP(o.montoFinal) : (o.montoEstimado ? `<span class="text-slate-400 font-normal">Est. ${formatCLP(o.montoEstimado)}</span>` : '-')}</div>
+              ${o.estado === 'Ganada' ? `<div class="text-xs font-bold text-emerald-600 mt-0.5">Com: ${formatCLP(o.comisionMonto)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4 align-top text-right">
+              <button type="button" onclick="window.appActions.openManageModal('${o.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-semibold transition">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                <span>Gestionar</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      cards.innerHTML = filtered.map(o => {
+        const stCls = STATUS_STYLES[o.estado] || STATUS_STYLES['Nueva'];
+        const photoCount = (o.imagenes || []).length;
+        return `
+          <div class="p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-indigo-600">${escapeHTML(o.codigo)}</span>
+                  <span class="text-xs text-slate-400">${formatDate(o.createdAt)}</span>
+                  ${photoCount > 0 ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold"><i data-lucide="camera" class="w-3 h-3"></i>${photoCount}</span>` : ''}
+                </div>
+                <h4 class="font-bold text-slate-800 mt-0.5">${escapeHTML(o.cliente)}</h4>
+                <p class="text-xs text-slate-500">${escapeHTML(o.tipo)} • ${escapeHTML(o.tecnicoNombre)}</p>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${stCls}">${escapeHTML(o.estado)}</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div class="text-xs">
+                <strong class="text-slate-800">${o.montoFinal ? formatCLP(o.montoFinal) : (o.montoEstimado ? formatCLP(o.montoEstimado) : '-')}</strong>
+                ${o.estado === 'Ganada' ? `<span class="ml-2 font-bold text-emerald-600">Com: ${formatCLP(o.comisionMonto)}</span>` : ''}
+              </div>
+              <button type="button" onclick="window.appActions.openManageModal('${o.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Gestionar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 8. VISTA: REPORTE DE COMISIONES
+    // =========================================================
+    function getCommissionRows() {
+      const names = Array.from(new Set(opportunities.map(o => o.tecnicoNombre).filter(Boolean)));
+      return names.map(nombre => {
+        const list = opportunities.filter(o => o.tecnicoNombre === nombre);
+        const won = list.filter(o => o.estado === 'Ganada');
+        const conv = list.length ? Math.round((won.length / list.length) * 100) : 0;
+        const ventas = won.reduce((s, o) => s + (Number(o.montoFinal) || 0), 0);
+        const totalComm = won.reduce((s, o) => s + (Number(o.comisionMonto) || 0), 0);
+        const pagada = won.filter(o => o.comisionPagada).reduce((s, o) => s + (Number(o.comisionMonto) || 0), 0);
+        return { nombre, enviadas: list.length, ganadas: won.length, conv, ventas, totalComm, pagada, pendiente: totalComm - pagada };
+      }).sort((a, b) => b.totalComm - a.totalComm);
+    }
+
+    function renderReportsView() {
+      const rows = getCommissionRows();
+      const grandTotal = rows.reduce((s, r) => s + r.totalComm, 0);
+      const grandPaid = rows.reduce((s, r) => s + r.pagada, 0);
+      const grandPend = rows.reduce((s, r) => s + r.pendiente, 0);
+
+      document.getElementById('report-summary-cards').innerHTML = `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Comisión Total</p>
+          <p class="text-2xl font-extrabold text-slate-800 mt-1">${formatCLP(grandTotal)}</p>
+        </div>
+        <div class="bg-emerald-50 rounded-2xl p-5 border border-emerald-200 shadow-sm">
+          <p class="text-xs font-semibold text-emerald-700 uppercase">Pagadas</p>
+          <p class="text-2xl font-extrabold text-emerald-700 mt-1">${formatCLP(grandPaid)}</p>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-5 border border-amber-200 shadow-sm">
+          <p class="text-xs font-semibold text-amber-700 uppercase">Pendientes de Pago</p>
+          <p class="text-2xl font-extrabold text-amber-700 mt-1">${formatCLP(grandPend)}</p>
+        </div>
+      `;
+
+      document.getElementById('report-table-body').innerHTML = rows.length ? rows.map(r => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-4 px-5 font-bold text-slate-800">${escapeHTML(r.nombre)}</td>
+          <td class="py-4 px-4 text-center text-slate-600">${r.enviadas}</td>
+          <td class="py-4 px-4 text-center font-bold text-emerald-600">${r.ganadas}</td>
+          <td class="py-4 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">${r.conv}%</span></td>
+          <td class="py-4 px-4 text-right font-semibold text-slate-700">${formatCLP(r.ventas)}</td>
+          <td class="py-4 px-4 text-right font-extrabold text-slate-900">${formatCLP(r.totalComm)}</td>
+          <td class="py-4 px-4 text-right font-semibold text-emerald-600">${formatCLP(r.pagada)}</td>
+          <td class="py-4 px-5 text-right font-semibold text-amber-600">${formatCLP(r.pendiente)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="8" class="p-8 text-center text-slate-400">Sin datos de comisiones aún.</td></tr>`;
+    }
+
+    // =========================================================
+    // 9. VISTA: GESTIÓN DE USUARIOS (SOLO ADMIN)
+    // =========================================================
+    function renderUsersView() {
+      const tbody = document.getElementById('users-table-body');
+      if (!allUsers.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">No hay usuarios registrados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = allUsers.map(u => {
+        const roleColors = {
+          tecnico: 'bg-sky-50 text-sky-700 border-sky-200',
+          comercial: 'bg-amber-50 text-amber-700 border-amber-200',
+          admin: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        };
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3.5 px-5">
+              <div class="font-bold text-slate-800">${escapeHTML(u.nombre)}</div>
+              <div class="text-[11px] font-mono text-slate-400">${escapeHTML(u.uid)}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-slate-700">${escapeHTML(u.email)}</div>
+              <div class="text-xs text-slate-400">${escapeHTML(u.telefono || '-')}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold border capitalize ${roleColors[u.rol] || ''}">${escapeHTML(u.rol)}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${u.activo !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${u.activo !== false ? 'Activo' : 'Inactivo'}
+              </span>
+            </td>
+            <td class="py-3.5 px-5 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" onclick="window.appActions.openEditUserModal('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Editar</button>
+              <button type="button" onclick="window.appActions.resetUserPassword('${escapeHTML(u.email)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Reset Clave</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Crear usuario sin cerrar sesión del Admin (Instancia secundaria)
+    document.getElementById('form-create-user').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-create-user');
+      btn.disabled = true;
+      btn.textContent = 'Creando...';
+
+      const nombre = document.getElementById('cu-nombre').value.trim();
+      const email = document.getElementById('cu-email').value.trim();
+      const password = document.getElementById('cu-password').value;
+      const rol = document.getElementById('cu-rol').value;
+      const telefono = document.getElementById('cu-telefono').value.trim();
+
+      try {
+        const secondaryApp = initializeApp(firebaseConfig, 'SecondaryUserCreator_' + Date.now());
+        const secondaryAuth = getAuth(secondaryApp);
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+        const newUid = cred.user.uid;
+        await signOut(secondaryAuth);
+
+        await setDoc(doc(db, 'usuarios', newUid), {
+          uid: newUid,
+          nombre,
+          email,
+          rol,
+          telefono,
+          activo: true,
+          createdAt: new Date().toISOString()
+        });
+
+        window.appActions.closeCreateUserModal();
+        showToast(`Usuario ${nombre} creado correctamente.`);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al crear usuario: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Crear Usuario';
+      }
+    });
+
+    document.getElementById('form-edit-user').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const uid = document.getElementById('eu-uid').value;
+      try {
+        await updateDoc(doc(db, 'usuarios', uid), {
+          nombre: document.getElementById('eu-nombre').value.trim(),
+          telefono: document.getElementById('eu-telefono').value.trim(),
+          rol: document.getElementById('eu-rol').value,
+          activo: document.getElementById('eu-activo').checked
+        });
+        window.appActions.closeEditUserModal();
+        showToast('Usuario actualizado.');
+      } catch (err) {
+        showToast('Error actualizando usuario: ' + err.message, 'error');
+      }
+    });
+
+    // =========================================================
+    // 10. CREAR OPORTUNIDAD
+    // =========================================================
+    function renderNewPhotosPreview() {
+      const kb = totalPhotosKB(newOppPhotos);
+      document.getElementById('new-photos-meta').textContent = `${newOppPhotos.length}/${MAX_PHOTOS} fotos • ${kb} KB / ${MAX_TOTAL_PHOTOS_KB} KB`;
+      const container = document.getElementById('new-photos-preview');
+      container.innerHTML = newOppPhotos.map((p, idx) => `
+        <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div class="relative aspect-[4/3] bg-slate-200">
+            <img src="${p.dataUrl}" onclick="window.appActions.openLightboxArray('new', ${idx})" class="w-full h-full object-cover cursor-pointer" />
+            <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-semibold">${p.sizeKB} KB</span>
+            <button type="button" onclick="window.appActions.removeNewPhoto('${p.id}')" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div class="p-1.5">
+            <input type="text" value="${escapeHTML(p.caption)}" oninput="window.appActions.setNewPhotoCaption('${p.id}', this.value)" placeholder="Descripción..." class="w-full text-xs bg-white border border-slate-200 rounded-lg px-2 py-1 outline-none" />
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons({ nodes: [container] });
+    }
+
+    document.getElementById('form-new-opp').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-new-opp');
+      btn.disabled = true;
+
+      const codigo = 'OP-' + Math.floor(1000 + Math.random() * 9000);
+      const now = new Date().toISOString();
+
+      try {
+        await addDoc(collection(db, 'oportunidades'), {
+          codigo,
+          tecnicoUid: currentUser.uid,
+          tecnicoNombre: currentUserProfile.nombre || currentUser.email,
+          cliente: document.getElementById('new-cliente').value.trim(),
+          rutCliente: document.getElementById('new-rut').value.trim(),
+          contacto: document.getElementById('new-contacto').value.trim(),
+          telefono: document.getElementById('new-telefono').value.trim(),
+          tipo: document.getElementById('new-tipo').value,
+          equipo: document.getElementById('new-equipo').value.trim(),
+          descripcion: document.getElementById('new-descripcion').value.trim(),
+          urgencia: document.getElementById('new-urgencia').value,
+          montoEstimado: Number(document.getElementById('new-monto-estimado').value) || 0,
+          estado: 'Nueva',
+          comercialUid: '',
+          comercialNombre: '',
+          montoFinal: 0,
+          comisionTipo: 'porcentaje',
+          comisionPorcentaje: 5,
+          comisionMonto: 0,
+          comisionPagada: false,
+          imagenes: newOppPhotos,
+          seguimiento: [],
+          createdAt: now,
+          updatedAt: now
+        });
+
+        window.appActions.closeNewOppModal();
+        showToast(`Oportunidad ${codigo} registrada en tiempo real.`);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al guardar: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // =========================================================
+    // 11. GESTIONAR OPORTUNIDAD (COMERCIAL / ADMIN)
+    // =========================================================
+    function renderManagePhotos(opp) {
+      const imgs = opp.imagenes || [];
+      const kb = totalPhotosKB(imgs);
+      document.getElementById('manage-photos-meta').textContent = `${imgs.length}/${MAX_PHOTOS} (${kb} KB)`;
+      const grid = document.getElementById('manage-photos-grid');
+      if (!imgs.length) {
+        grid.innerHTML = `<p class="col-span-full text-xs text-slate-400 italic py-2">Sin evidencia fotográfica adjunta.</p>`;
+        return;
+      }
+      grid.innerHTML = imgs.map((p, idx) => `
+        <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+          <div class="relative aspect-[4/3] bg-slate-200">
+            <img src="${p.dataUrl}" onclick="window.appActions.openLightboxByOpp('${opp.id}', ${idx})" class="w-full h-full object-cover cursor-pointer" />
+            <button type="button" onclick="window.appActions.removeManagePhoto('${p.id}')" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+          </div>
+          ${p.caption ? `<p class="text-[11px] text-slate-600 px-2 py-1 truncate">${escapeHTML(p.caption)}</p>` : ''}
+        </div>
+      `).join('');
+      lucide.createIcons({ nodes: [grid] });
+    }
+
+    function renderManageLogs(opp) {
+      const list = opp.seguimiento || [];
+      const el = document.getElementById('manage-logs-list');
+      if (!list.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 italic py-2">Sin notas de seguimiento aún.</p>`;
+        return;
+      }
+      el.innerHTML = list.slice().reverse().map(l => `
+        <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-indigo-600">${escapeHTML(l.autor)} (${escapeHTML(l.rol)})</span>
+            <span class="text-slate-400">${formatDateTime(l.fecha)}</span>
+          </div>
+          <p class="text-slate-700 mt-1">${escapeHTML(l.texto)}</p>
+        </div>
+      `).join('');
+    }
+
+    function recalcManageCommission() {
+      const estado = document.getElementById('manage-estado').value;
+      const box = document.getElementById('commission-box');
+      const hint = document.getElementById('commission-status-hint');
+      const monto = Number(document.getElementById('manage-monto-final').value) || 0;
+
+      if (estado === 'Ganada') {
+        box.className = 'rounded-2xl p-4 border-2 border-emerald-400 bg-emerald-50/70 space-y-3.5';
+        hint.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+        hint.textContent = 'Activa (Ganada)';
+      } else {
+        box.className = 'rounded-2xl p-4 border border-slate-200 bg-slate-50/80 space-y-3.5 opacity-85';
+        hint.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        hint.textContent = 'Al marcar Ganada';
+      }
+
+      let comm = 0;
+      if (currentCommType === 'porcentaje') {
+        const pct = Number(document.getElementById('manage-comm-pct').value) || 0;
+        comm = Math.round(monto * (pct / 100));
+      } else {
+        comm = Number(document.getElementById('manage-comm-fijo').value) || 0;
+      }
+      document.getElementById('manage-comm-preview').textContent = formatCLP(comm);
+      return comm;
+    }
+
+    // =========================================================
+    // 12. EXPORTACIÓN CSV (BOM UTF-8)
+    // =========================================================
+    function downloadCSV(filename, headers, rows) {
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [headers.map(esc).join(';'), ...rows.map(r => r.map(esc).join(';'))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Descargado: ${filename}`);
+    }
+
+    // =========================================================
+    // 13. ACCIONES EXPUESTAS AL DOM (window.appActions)
+    // =========================================================
+    window.appActions = {
+      logout: () => signOut(auth),
+      switchView,
+      renderCommercial: renderCommercialView,
+      clearFilters: () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-status').value = '';
+        document.getElementById('filter-type').value = '';
+        document.getElementById('filter-tech').value = '';
+        renderCommercialView();
+      },
+
+      // Nueva Oportunidad
+      openNewOppModal: () => {
+        document.getElementById('form-new-opp').reset();
+        newOppPhotos = [];
+        renderNewPhotosPreview();
+        document.getElementById('modal-new-opp').classList.remove('hidden');
+        lucide.createIcons();
+      },
+      closeNewOppModal: () => document.getElementById('modal-new-opp').classList.add('hidden'),
+      onDragOver: (e) => { e.preventDefault(); e.currentTarget.classList.add('border-indigo-500', 'bg-indigo-50/50'); },
+      onDragLeave: (e) => { e.currentTarget.classList.remove('border-indigo-500', 'bg-indigo-50/50'); },
+      onDropNewPhotos: (e) => {
+        e.preventDefault();
+        e.currentTarget.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+        if (e.dataTransfer?.files) window.appActions.onSelectNewPhotos(e.dataTransfer.files);
+      },
+      onSelectNewPhotos: async (fileList) => {
+        const files = Array.from(fileList || []);
+        for (const f of files) {
+          if (newOppPhotos.length >= MAX_PHOTOS) {
+            showToast(`Máximo ${MAX_PHOTOS} fotos por oportunidad.`, 'warning');
+            break;
+          }
+          try {
+            const img = await compressImageFile(f);
+            if (totalPhotosKB(newOppPhotos) + img.sizeKB > MAX_TOTAL_PHOTOS_KB) {
+              showToast(`Límite de ${MAX_TOTAL_PHOTOS_KB} KB alcanzado para Firestore.`, 'warning');
+              break;
+            }
+            newOppPhotos.push(img);
+          } catch (err) {
+            showToast(err.message, 'warning');
+          }
+        }
+        document.getElementById('new-photos-input').value = '';
+        document.getElementById('new-camera-input').value = '';
+        renderNewPhotosPreview();
+      },
+      removeNewPhoto: (id) => {
+        newOppPhotos = newOppPhotos.filter(p => p.id !== id);
+        renderNewPhotosPreview();
+      },
+      setNewPhotoCaption: (id, val) => {
+        const p = newOppPhotos.find(x => x.id === id);
+        if (p) p.caption = val;
+      },
+
+      // Detalle solo lectura (Técnico)
+      openDetailModal: (id) => {
+        const o = opportunities.find(x => x.id === id);
+        if (!o) return;
+        document.getElementById('detail-codigo').textContent = `${o.codigo} • ${formatDate(o.createdAt)}`;
+        document.getElementById('detail-cliente').textContent = o.cliente;
+        const logs = (o.seguimiento || []).slice().reverse();
+        const imgs = o.imagenes || [];
+        document.getElementById('detail-body').innerHTML = `
+          <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div><span class="text-xs text-slate-500 block">Estado</span><strong>${escapeHTML(o.estado)}</strong></div>
+            <div><span class="text-xs text-slate-500 block">Ejecutivo Comercial</span><strong>${escapeHTML(o.comercialNombre || 'Sin asignar')}</strong></div>
+            <div><span class="text-xs text-slate-500 block">Tipo</span><span>${escapeHTML(o.tipo)}</span></div>
+            <div><span class="text-xs text-slate-500 block">Equipo</span><span>${escapeHTML(o.equipo || '-')}</span></div>
+            <div class="col-span-2"><span class="text-xs text-slate-500 block">Descripción</span><p class="mt-1 text-slate-700">${escapeHTML(o.descripcion)}</p></div>
+          </div>
+          ${o.estado === 'Ganada' ? `
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-emerald-700 uppercase">Tu Comisión</p>
+                <p class="text-xl font-extrabold text-emerald-700">${formatCLP(o.comisionMonto)}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${o.comisionPagada ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
+                ${o.comisionPagada ? 'Pagada' : 'Pendiente de pago'}
+              </span>
+            </div>
+          ` : ''}
+          ${imgs.length ? `
+            <div>
+              <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Evidencia Fotográfica</h4>
+              <div class="grid grid-cols-3 gap-2">
+                ${imgs.map((p, idx) => `<img src="${p.dataUrl}" onclick="window.appActions.openLightboxByOpp('${o.id}', ${idx})" class="aspect-[4/3] w-full object-cover rounded-xl border border-slate-200 cursor-pointer" />`).join('')}
+              </div>
+            </div>
+          ` : ''}
+          <div>
+            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Bitácora de Seguimiento</h4>
+            <div class="space-y-2">
+              ${logs.length ? logs.map(l => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                  <div class="flex justify-between text-[11px]"><strong class="text-indigo-600">${escapeHTML(l.autor)}</strong><span class="text-slate-400">${formatDateTime(l.fecha)}</span></div>
+                  <p class="text-slate-700 mt-1">${escapeHTML(l.texto)}</p>
+                </div>
+              `).join('') : '<p class="text-xs text-slate-400 italic">Aún no hay notas de seguimiento comercial.</p>'}
+            </div>
+          </div>
+        `;
+        document.getElementById('modal-detail-opp').classList.remove('hidden');
+      },
+      closeDetailModal: () => document.getElementById('modal-detail-opp').classList.add('hidden'),
+
+      // Gestionar Oportunidad (Comercial / Admin)
+      openManageModal: (id) => {
+        const opp = opportunities.find(o => o.id === id);
+        if (!opp) return;
+        editingOppId = id;
+
+        document.getElementById('manage-codigo').textContent = opp.codigo;
+        document.getElementById('manage-cliente').textContent = opp.cliente;
+        document.getElementById('manage-subtitulo').textContent = opp.tipo;
+        document.getElementById('manage-urgencia-badge').innerHTML = `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${URGENCY_STYLES[opp.urgencia] || ''}">Urgencia ${escapeHTML(opp.urgencia)}</span>`;
+        document.getElementById('manage-tecnico').textContent = opp.tecnicoNombre;
+        document.getElementById('manage-rut').textContent = opp.rutCliente || 'No indicado';
+        document.getElementById('manage-contacto').textContent = opp.contacto;
+        document.getElementById('manage-telefono').textContent = opp.telefono;
+        document.getElementById('manage-equipo').textContent = opp.equipo || 'No especificado';
+        document.getElementById('manage-descripcion').textContent = opp.descripcion;
+        document.getElementById('manage-estimado').textContent = opp.montoEstimado ? formatCLP(opp.montoEstimado) : 'No indicado';
+        document.getElementById('manage-fecha').textContent = formatDateTime(opp.createdAt);
+
+        // Ejecutivos comerciales desde usuarios
+        const comerciales = allUsers.filter(u => (u.rol === 'comercial' || u.rol === 'admin') && u.activo !== false);
+        const selCom = document.getElementById('manage-comercial');
+        selCom.innerHTML = '<option value="">Sin asignar</option>' +
+          comerciales.map(c => `<option value="${c.uid}" ${c.uid === opp.comercialUid ? 'selected' : ''}>${escapeHTML(c.nombre)}</option>`).join('');
+
+        document.getElementById('manage-estado').value = opp.estado || 'Nueva';
+        document.getElementById('manage-monto-final').value = opp.montoFinal || opp.montoEstimado || '';
+        document.getElementById('manage-comm-pct').value = opp.comisionPorcentaje ?? 5;
+        document.getElementById('manage-comm-fijo').value = opp.comisionTipo === 'fijo' ? (opp.comisionMonto || 0) : 0;
+        document.getElementById('manage-comm-pagada').checked = Boolean(opp.comisionPagada);
+        document.getElementById('manage-log-input').value = '';
+
+        // Botón eliminar solo admin
+        document.getElementById('btn-delete-opp').classList.toggle('hidden', currentUserProfile.rol !== 'admin');
+
+        window.appActions.setCommType(opp.comisionTipo || 'porcentaje');
+        renderManagePhotos(opp);
+        renderManageLogs(opp);
+        document.getElementById('modal-manage-opp').classList.remove('hidden');
+        lucide.createIcons();
+      },
+      closeManageModal: () => {
+        editingOppId = null;
+        document.getElementById('modal-manage-opp').classList.add('hidden');
+      },
+      setCommType: (type) => {
+        currentCommType = type;
+        const bp = document.getElementById('btn-comm-porcentaje');
+        const bf = document.getElementById('btn-comm-fijo');
+        document.getElementById('wrap-comm-porcentaje').classList.toggle('hidden', type !== 'porcentaje');
+        document.getElementById('wrap-comm-fijo').classList.toggle('hidden', type !== 'fijo');
+        bp.className = type === 'porcentaje' ? 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm' : 'py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-600';
+        bf.className = type === 'fijo' ? 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm' : 'py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-600';
+        recalcManageCommission();
+      },
+      onManageCalcChange: recalcManageCommission,
+
+      onSelectManagePhotos: async (fileList) => {
+        const opp = opportunities.find(o => o.id === editingOppId);
+        if (!opp) return;
+        const currentImgs = [...(opp.imagenes || [])];
+        for (const f of Array.from(fileList || [])) {
+          if (currentImgs.length >= MAX_PHOTOS) { showToast(`Máximo ${MAX_PHOTOS} fotos.`, 'warning'); break; }
+          try {
+            const img = await compressImageFile(f);
+            if (totalPhotosKB(currentImgs) + img.sizeKB > MAX_TOTAL_PHOTOS_KB) {
+              showToast(`Límite de ${MAX_TOTAL_PHOTOS_KB} KB alcanzado.`, 'warning'); break;
+            }
+            currentImgs.push(img);
+          } catch (err) { showToast(err.message, 'warning'); }
+        }
+        document.getElementById('manage-photos-input').value = '';
+        document.getElementById('manage-camera-input').value = '';
+        try {
+          await updateDoc(doc(db, 'oportunidades', opp.id), { imagenes: currentImgs, updatedAt: new Date().toISOString() });
+          renderManagePhotos({ ...opp, imagenes: currentImgs });
+          showToast('Foto(s) agregada(s).', 'info');
+        } catch (err) { showToast('Error guardando foto: ' + err.message, 'error'); }
+      },
+      removeManagePhoto: async (photoId) => {
+        const opp = opportunities.find(o => o.id === editingOppId);
+        if (!opp) return;
+        const updated = (opp.imagenes || []).filter(p => p.id !== photoId);
+        try {
+          await updateDoc(doc(db, 'oportunidades', opp.id), { imagenes: updated, updatedAt: new Date().toISOString() });
+          renderManagePhotos({ ...opp, imagenes: updated });
+          showToast('Foto eliminada.', 'info');
+        } catch (err) { showToast('Error eliminando foto: ' + err.message, 'error'); }
+      },
+      addSeguimientoNote: async () => {
+        const inp = document.getElementById('manage-log-input');
+        const texto = inp.value.trim();
+        const opp = opportunities.find(o => o.id === editingOppId);
+        if (!texto || !opp) return;
+        const newLogs = [...(opp.seguimiento || []), {
+          fecha: new Date().toISOString(),
+          autor: currentUserProfile.nombre || currentUser.email,
+          rol: currentUserProfile.rol,
+          texto
+        }];
+        try {
+          await updateDoc(doc(db, 'oportunidades', opp.id), { seguimiento: newLogs, updatedAt: new Date().toISOString() });
+          inp.value = '';
+          renderManageLogs({ ...opp, seguimiento: newLogs });
+          showToast('Nota agregada a la bitácora.', 'info');
+        } catch (err) { showToast('Error guardando nota: ' + err.message, 'error'); }
+      },
+      saveManageOpp: async () => {
+        const opp = opportunities.find(o => o.id === editingOppId);
+        if (!opp) return;
+        const estado = document.getElementById('manage-estado').value;
+        const comUid = document.getElementById('manage-comercial').value;
+        const comObj = allUsers.find(u => u.uid === comUid);
+        const calcComm = recalcManageCommission();
+
+        try {
+          await updateDoc(doc(db, 'oportunidades', opp.id), {
+            comercialUid: comUid,
+            comercialNombre: comObj ? comObj.nombre : '',
+            estado,
+            montoFinal: Number(document.getElementById('manage-monto-final').value) || 0,
+            comisionTipo: currentCommType,
+            comisionPorcentaje: Number(document.getElementById('manage-comm-pct').value) || 0,
+            comisionMonto: estado === 'Ganada' ? calcComm : 0,
+            comisionPagada: estado === 'Ganada' ? document.getElementById('manage-comm-pagada').checked : false,
+            updatedAt: new Date().toISOString()
+          });
+          window.appActions.closeManageModal();
+          showToast(`Oportunidad ${opp.codigo} actualizada.`);
+        } catch (err) {
+          showToast('Error al guardar cambios: ' + err.message, 'error');
+        }
+      },
+
+      // Eliminar Oportunidad (Admin)
+      openDeleteConfirm: () => document.getElementById('modal-delete-confirm').classList.remove('hidden'),
+      closeDeleteConfirm: () => document.getElementById('modal-delete-confirm').classList.add('hidden'),
+      confirmDeleteOpp: async () => {
+        if (!editingOppId) return;
+        try {
+          await deleteDoc(doc(db, 'oportunidades', editingOppId));
+          window.appActions.closeDeleteConfirm();
+          window.appActions.closeManageModal();
+          showToast('Oportunidad eliminada.', 'info');
+        } catch (err) { showToast('Error al eliminar: ' + err.message, 'error'); }
+      },
+
+      // Gestión de Usuarios (Admin)
+      openCreateUserModal: () => {
+        document.getElementById('form-create-user').reset();
+        document.getElementById('modal-create-user').classList.remove('hidden');
+      },
+      closeCreateUserModal: () => document.getElementById('modal-create-user').classList.add('hidden'),
+      openEditUserModal: (uid) => {
+        const u = allUsers.find(x => x.uid === uid);
+        if (!u) return;
+        document.getElementById('eu-uid').value = u.uid;
+        document.getElementById('eu-nombre').value = u.nombre || '';
+        document.getElementById('eu-telefono').value = u.telefono || '';
+        document.getElementById('eu-rol').value = u.rol || 'tecnico';
+        document.getElementById('eu-activo').checked = u.activo !== false;
+        document.getElementById('modal-edit-user').classList.remove('hidden');
+      },
+      closeEditUserModal: () => document.getElementById('modal-edit-user').classList.add('hidden'),
+      resetUserPassword: async (email) => {
+        try {
+          await sendPasswordResetEmail(auth, email);
+          showToast(`Enlace de restablecimiento enviado a ${email}.`);
+        } catch (err) { showToast('Error: ' + err.message, 'error'); }
+      },
+
+      // Lightbox
+      openLightboxByOpp: (oppId, idx = 0) => {
+        const opp = opportunities.find(o => o.id === oppId);
+        if (!opp || !opp.imagenes?.length) return;
+        lightboxState = { photos: opp.imagenes, index: idx };
+        renderLightbox();
+        document.getElementById('modal-lightbox').classList.remove('hidden');
+      },
+      openLightboxArray: (source, idx = 0) => {
+        const arr = source === 'new' ? newOppPhotos : [];
+        if (!arr.length) return;
+        lightboxState = { photos: arr, index: idx };
+        renderLightbox();
+        document.getElementById('modal-lightbox').classList.remove('hidden');
+      },
+      closeLightbox: () => {
+        document.getElementById('modal-lightbox').classList.add('hidden');
+        document.getElementById('lightbox-img').src = '';
+      },
+      lightboxPrev: () => {
+        const len = lightboxState.photos.length;
+        if (len <= 1) return;
+        lightboxState.index = (lightboxState.index - 1 + len) % len;
+        renderLightbox();
+      },
+      lightboxNext: () => {
+        const len = lightboxState.photos.length;
+        if (len <= 1) return;
+        lightboxState.index = (lightboxState.index + 1) % len;
+        renderLightbox();
+      },
+      downloadLightbox: () => {
+        const p = lightboxState.photos[lightboxState.index];
+        if (!p) return;
+        const a = document.createElement('a');
+        a.href = p.dataUrl;
+        a.download = `evidencia_${lightboxState.index + 1}.${p.dataUrl.startsWith('data:image/webp') ? 'webp' : 'jpg'}`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      },
+
+      // Exportaciones CSV
+      exportAllCSV: () => {
+        const headers = ['Código', 'Fecha', 'Técnico', 'Cliente', 'RUT', 'Contacto', 'Tipo', 'Equipo', 'Urgencia', 'Estado', 'Comercial', 'Monto Final', 'Comisión', 'Pagada'];
+        const rows = opportunities.map(o => [
+          o.codigo, formatDate(o.createdAt), o.tecnicoNombre, o.cliente, o.rutCliente, o.contacto,
+          o.tipo, o.equipo, o.urgencia, o.estado, o.comercialNombre, o.montoFinal || 0,
+          o.estado === 'Ganada' ? (o.comisionMonto || 0) : 0,
+          o.estado === 'Ganada' ? (o.comisionPagada ? 'Sí' : 'No') : '-'
+        ]);
+        downloadCSV('oportunidades_oportunitech.csv', headers, rows);
+      },
+      exportCommissionsCSV: () => {
+        const headers = ['Técnico', 'Enviadas', 'Ganadas', 'Conversión %', 'Ventas Ganadas', 'Comisión Total', 'Pagada', 'Pendiente'];
+        const rows = getCommissionRows().map(r => [r.nombre, r.enviadas, r.ganadas, r.conv + '%', r.ventas, r.totalComm, r.pagada, r.pendiente]);
+        downloadCSV('comisiones_tecnicos.csv', headers, rows);
+      }
+    };
+
+    function renderLightbox() {
+      const { photos, index } = lightboxState;
+      const p = photos[index];
+      if (!p) return;
+      document.getElementById('lightbox-img').src = p.dataUrl;
+      document.getElementById('lightbox-counter').textContent = `${index + 1} de ${photos.length}`;
+      document.getElementById('lightbox-caption').textContent = p.caption || 'Sin descripción';
+      document.getElementById('lightbox-prev').classList.toggle('hidden', photos.length <= 1);
+      document.getElementById('lightbox-next').classList.toggle('hidden', photos.length <= 1);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('modal-lightbox').classList.contains('hidden')) {
+        if (e.key === 'Escape') window.appActions.closeLightbox();
+        if (e.key === 'ArrowLeft') window.appActions.lightboxPrev();
+        if (e.key === 'ArrowRight') window.appActions.lightboxNext();
+      }
+    });
+  </script>
+
+  <!-- =========================================================
+       BANNER INSTALACIÓN PWA (SOLO APARECE SI NO ESTÁ INSTALADA)
+  ========================================================== -->
+  <div id="pwa-install-banner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-[65] bg-slate-900 text-white border border-slate-700 rounded-2xl shadow-2xl p-3.5 flex items-center gap-3">
+    <img src="./icon-192.png" alt="OportuniTech" class="w-11 h-11 rounded-xl shrink-0 border border-slate-700" />
+    <div class="min-w-0 flex-1">
+      <p class="text-xs font-bold leading-tight">Instalar OportuniTech</p>
+      <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Úsala como app en tu celular con acceso directo.</p>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-pwa-install" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+        Instalar
+      </button>
+      <button id="btn-pwa-dismiss" type="button" aria-label="Cerrar" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Registro de Service Worker e Instalador PWA -->
+  <script>
+    (function () {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('Service Worker no registrado:', err);
+          });
+        });
+      }
+
+      let deferredPrompt = null;
+      const banner = document.getElementById('pwa-install-banner');
+      const btnInstall = document.getElementById('btn-pwa-install');
+      const btnDismiss = document.getElementById('btn-pwa-dismiss');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone && !sessionStorage.getItem('pwa_banner_dismissed')) {
+          banner.classList.remove('hidden');
+        }
+      });
+
+      btnInstall.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        banner.classList.add('hidden');
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      });
+
+      btnDismiss.addEventListener('click', () => {
+        banner.classList.add('hidden');
+        sessionStorage.setItem('pwa_banner_dismissed', '1');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        banner.classList.add('hidden');
+        deferredPrompt = null;
+      });
+    })();
+  </script>
+</body>
+</html>
