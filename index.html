@@ -333,12 +333,10 @@
               <label class="lg:hidden block text-xs font-bold text-slate-500 uppercase mb-1">Tipo de oportunidad</label>
               <select id="filter-type" onchange="window.appActions.renderCommercial()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3 text-base text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
                 <option value="">Todos los tipos</option>
-                <option value="Contrato de Mantenimiento">Contrato de Mantenimiento</option>
-                <option value="Reparación de Equipo">Reparación de Equipo</option>
-                <option value="Asistencia Técnica">Asistencia Técnica</option>
-                <option value="Venta de Repuestos">Venta de Repuestos</option>
-                <option value="Venta de Equipo Nuevo">Venta de Equipo Nuevo</option>
-                <option value="Otro">Otro</option>
+                <option value="Nuevo contrato de mantenimiento">Nuevo contrato de mantenimiento</option>
+                <option value="Asistencia equipo sin contrato">Asistencia equipo sin contrato</option>
+                <option value="Venta de repuesto equipo sin contrato">Venta de repuesto equipo sin contrato</option>
+                <option value="Venta de equipo nuevo">Venta de equipo nuevo</option>
               </select>
             </div>
             <div>
@@ -464,6 +462,89 @@
         </div>
       </section>
 
+      <!-- =====================================================
+           VISTA E: CONTROL DE PAGOS DE COMISIONES
+           (EDICIÓN EXCLUSIVA ROL "pagos"; LECTURA PARA ADMIN/COMERCIAL)
+      ====================================================== -->
+      <section id="view-pagos" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+              <i data-lucide="wallet" class="w-6 h-6 text-violet-600"></i>
+              <span>Control de Pagos de Comisiones</span>
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">Registro con fecha de pago, comprobante y alerta de comisiones pendientes.</p>
+          </div>
+          <button type="button" onclick="window.appActions.exportPaymentsCSV()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white font-bold px-5 py-3.5 rounded-2xl shadow-md shadow-violet-600/20 transition text-sm">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+            <span>Exportar Registro de Pagos</span>
+          </button>
+        </div>
+
+        <!-- Aviso de Solo Lectura (visible para Admin/Comercial; oculto para rol pagos) -->
+        <div id="pagos-readonly-banner" class="hidden bg-violet-50 border border-violet-200 rounded-2xl p-4 flex items-start gap-3">
+          <i data-lucide="lock" class="w-5 h-5 text-violet-700 shrink-0 mt-0.5"></i>
+          <div class="text-sm text-violet-900">
+            <p class="font-extrabold">Modo solo lectura</p>
+            <p class="text-violet-800 mt-0.5">Únicamente el usuario con rol <strong>Encargado de Pagos</strong> puede registrar, modificar o revertir pagos de comisiones.</p>
+          </div>
+        </div>
+
+        <!-- KPIs de Pagos -->
+        <div id="pagos-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+
+        <!-- Filtros de Pagos -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 space-y-3.5">
+          <!-- Chips rápidos (Pendientes primero para que nunca se pase ningún pago) -->
+          <div id="pagos-status-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="relative">
+              <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="pagos-filter-search" type="search" oninput="window.appActions.renderPayments()" placeholder="Buscar código, técnico, cliente o ref..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-base text-slate-900 focus:ring-2 focus:ring-violet-500 outline-none" />
+            </div>
+            <select id="pagos-filter-tech" onchange="window.appActions.renderPayments()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3 text-base text-slate-800 outline-none focus:ring-2 focus:ring-violet-500">
+              <option value="">Todos los técnicos</option>
+            </select>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Fecha de pago desde</label>
+              <input id="pagos-filter-from" type="date" onchange="window.appActions.renderPayments()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-3.5 py-2.5 text-base text-slate-800 outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Fecha de pago hasta</label>
+              <input id="pagos-filter-to" type="date" onchange="window.appActions.renderPayments()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-3.5 py-2.5 text-base text-slate-800 outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-sm text-slate-500 pt-1 border-t border-slate-100">
+            <span id="pagos-results-count" class="font-medium">Mostrando 0 comisiones</span>
+            <button type="button" onclick="window.appActions.clearPaymentsFilters()" class="text-violet-700 hover:text-violet-900 font-bold py-1 px-2 rounded-lg">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <!-- Tarjetas Móvil de Pagos -->
+        <div id="pagos-cards-body" class="lg:hidden space-y-3.5"></div>
+
+        <!-- Tabla Desktop de Pagos -->
+        <div class="hidden lg:block bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-4 px-4">Código / Fecha Ganada</th>
+                  <th class="py-4 px-4">Técnico &amp; Cliente</th>
+                  <th class="py-4 px-4 text-right">Venta / Comisión</th>
+                  <th class="py-4 px-4">Estado de Pago</th>
+                  <th class="py-4 px-4">Fecha de Pago / Comprobante</th>
+                  <th class="py-4 px-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="pagos-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- =========================================================
@@ -513,12 +594,10 @@
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">Tipo de oportunidad *</label>
                 <select id="new-tipo" required class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="Contrato de Mantenimiento">Contrato de Mantenimiento</option>
-                  <option value="Reparación de Equipo">Reparación de Equipo</option>
-                  <option value="Asistencia Técnica">Asistencia Técnica</option>
-                  <option value="Venta de Repuestos">Venta de Repuestos</option>
-                  <option value="Venta de Equipo Nuevo">Venta de Equipo Nuevo</option>
-                  <option value="Otro">Otro</option>
+                  <option value="Nuevo contrato de mantenimiento">Nuevo contrato de mantenimiento</option>
+                  <option value="Asistencia equipo sin contrato">Asistencia equipo sin contrato</option>
+                  <option value="Venta de repuesto equipo sin contrato">Venta de repuesto equipo sin contrato</option>
+                  <option value="Venta de equipo nuevo">Venta de equipo nuevo</option>
                 </select>
               </div>
               <div>
@@ -534,7 +613,7 @@
 
           <!-- Bloque 2: Datos del Cliente -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">2. Datos del Cliente</p>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">2. Datos del Cliente y Ubicación</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">Cliente / Empresa *</label>
@@ -543,6 +622,14 @@
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">RUT Cliente (Opcional)</label>
                 <input id="new-rut" type="text" placeholder="Ej. 76.123.456-7" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">Dirección *</label>
+                <input id="new-direccion" type="text" required placeholder="Ej. Av. Valparaíso 1234, Quilpué" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">Ubicación donde se encuentran los equipos *</label>
+                <input id="new-ubicacion" type="text" required placeholder="Ej. Sala de panadería, piso 1 / Bodega trasera" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">Nombre de contacto *</label>
@@ -555,19 +642,30 @@
             </div>
           </div>
 
-          <!-- Bloque 3: Equipo y Necesidad -->
+          <!-- Bloque 3: Equipos y Hallazgo (Múltiples equipos) -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">3. Equipo y Hallazgo</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="sm:col-span-2">
-                <label class="block text-sm font-bold text-slate-700 mb-1.5">Equipo / Modelo / N° Serie</label>
-                <input id="new-equipo" type="text" placeholder="Ej. Horno rotatorio / Amasadora..." class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1.5">Monto Est. (CLP)</label>
-                <input id="new-monto-estimado" type="number" inputmode="numeric" min="0" step="1000" placeholder="850000" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">3. Equipos y Hallazgo</p>
+              <span id="new-equipos-count" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">1 equipo</span>
+            </div>
+
+            <!-- Lista dinámica de equipos -->
+            <div id="new-equipos-list" class="space-y-3"></div>
+
+            <button type="button" onclick="window.appActions.addNewEquipoRow()" class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-50 active:scale-[0.99] text-indigo-700 font-bold text-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>+ Agregar otro equipo</span>
+            </button>
+
+            <!-- Monto estimado: OCULTO para técnicos, visible solo para Comercial / Admin -->
+            <div id="wrap-new-monto-estimado" class="hidden pt-1">
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Monto Estimado (CLP)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base font-bold">$</span>
+                <input id="new-monto-estimado" type="number" inputmode="numeric" min="0" step="1000" placeholder="850000" class="w-full pl-9 pr-4 py-3.5 bg-slate-50 border border-slate-300 rounded-2xl text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
             </div>
+
             <div>
               <label class="block text-sm font-bold text-slate-700 mb-1.5">Descripción de la necesidad *</label>
               <textarea id="new-descripcion" rows="4" required placeholder="Detalla el hallazgo en terreno, repuestos requeridos o interés del cliente..." class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
@@ -706,11 +804,22 @@
                 </div>
               </div>
               <div class="flex flex-col justify-end">
-                <label class="flex items-center justify-between bg-white border border-slate-300 rounded-2xl px-4 py-3.5 cursor-pointer">
-                  <span class="text-sm font-bold text-slate-800">Comisión Pagada</span>
-                  <input id="manage-comm-pagada" type="checkbox" class="w-5 h-5 accent-emerald-600 rounded" />
-                </label>
+                <div id="manage-payment-readonly-box" class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase text-slate-500">Estado de Pago</span>
+                    <span id="manage-payment-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Pendiente</span>
+                  </div>
+                  <p id="manage-payment-meta" class="text-xs text-slate-600 flex items-center gap-1">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-violet-600 shrink-0"></i>
+                    <span>Solo modificable por Encargado de Pagos</span>
+                  </p>
+                </div>
               </div>
+            </div>
+
+            <div id="manage-paid-lock-alert" class="hidden bg-violet-50 border border-violet-200 rounded-2xl p-3.5 text-xs text-violet-900 flex items-start gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-violet-700 shrink-0 mt-0.5"></i>
+              <span><strong>Comisión ya pagada:</strong> El estado, monto final y valor de comisión quedan bloqueados para evitar conflictos contables.</span>
             </div>
 
             <div class="bg-white rounded-2xl p-4 border border-emerald-200 flex items-center justify-between">
@@ -745,8 +854,16 @@
                 <p id="manage-telefono" class="font-semibold text-indigo-700 text-base mt-0.5 break-all"></p>
               </div>
               <div class="sm:col-span-2 bg-slate-50 rounded-xl p-3 border border-slate-100">
-                <p class="text-xs font-semibold text-slate-500">Equipo</p>
-                <p id="manage-equipo" class="font-semibold text-slate-900 text-sm mt-0.5"></p>
+                <p class="text-xs font-semibold text-slate-500">Dirección</p>
+                <p id="manage-direccion" class="font-semibold text-slate-900 text-sm mt-0.5"></p>
+              </div>
+              <div class="sm:col-span-2 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <p class="text-xs font-semibold text-slate-500">Ubicación de los equipos</p>
+                <p id="manage-ubicacion" class="font-semibold text-slate-900 text-sm mt-0.5"></p>
+              </div>
+              <div class="sm:col-span-2 bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-2">
+                <p class="text-xs font-semibold text-slate-500">Equipos reportados</p>
+                <div id="manage-equipos-list" class="space-y-2"></div>
               </div>
               <div class="sm:col-span-2">
                 <p class="text-xs font-semibold text-slate-500 mb-1">Descripción</p>
@@ -866,6 +983,7 @@
             <select id="cu-rol" required class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="tecnico">Técnico</option>
               <option value="comercial">Comercial</option>
+              <option value="pagos">Encargado de Pagos</option>
               <option value="admin">Administrador</option>
             </select>
           </div>
@@ -909,6 +1027,7 @@
             <select id="eu-rol" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="tecnico">Técnico</option>
               <option value="comercial">Comercial</option>
+              <option value="pagos">Encargado de Pagos</option>
               <option value="admin">Administrador</option>
             </select>
           </div>
@@ -945,6 +1064,102 @@
         <button type="button" onclick="window.appActions.closeDeleteConfirm()" class="py-3.5 rounded-2xl border border-slate-300 text-sm font-bold text-slate-700">Cancelar</button>
         <button type="button" onclick="window.appActions.confirmDeleteOpp()" class="py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Sí, eliminar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 8: REGISTRAR / EDITAR PAGO DE COMISIÓN (SOLO ROL PAGOS)
+       NO SE CIERRA AL CLIC AFUERA
+  ========================================================== -->
+  <div id="modal-payment" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-50 sm:bg-white w-full sm:max-w-lg max-h-[94dvh] sm:rounded-3xl rounded-t-3xl shadow-2xl overflow-hidden flex flex-col border-0 sm:border sm:border-slate-200">
+      <div class="bg-[#0d1628] text-white px-5 py-4 flex items-center justify-between shrink-0 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-violet-500/25 text-violet-300 flex items-center justify-center shrink-0">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="pay-modal-title" class="font-extrabold text-base sm:text-lg leading-tight truncate">Registrar Pago de Comisión</h3>
+            <p id="pay-modal-subtitle" class="text-xs text-slate-300 truncate"></p>
+          </div>
+        </div>
+        <button type="button" onclick="window.appActions.closePaymentModal()" aria-label="Cerrar" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-payment" class="flex-1 flex flex-col min-h-0">
+        <div class="flex-1 overflow-y-auto p-5 space-y-4">
+          <input id="pay-opp-id" type="hidden" />
+
+          <!-- Resumen de la comisión -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase text-slate-500">Técnico Beneficiario</span>
+              <span id="pay-current-status" class="text-xs font-extrabold px-2.5 py-1 rounded-full"></span>
+            </div>
+            <p id="pay-tecnico" class="text-lg font-extrabold text-slate-900"></p>
+            <p id="pay-cliente" class="text-sm text-slate-600"></p>
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+              <div class="bg-slate-50 rounded-xl p-2.5">
+                <p class="text-xs font-semibold text-slate-500">Venta Final</p>
+                <p id="pay-venta" class="text-base font-bold text-slate-800 mt-0.5">$0</p>
+              </div>
+              <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-200">
+                <p class="text-xs font-bold text-emerald-700">Comisión a Pagar</p>
+                <p id="pay-comision" class="text-xl font-extrabold text-emerald-800 mt-0.5">$0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulario de Pago (visible solo para rol pagos) -->
+          <div id="pay-form-fields" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
+            <div>
+              <label for="pay-fecha" class="block text-sm font-bold text-slate-700 mb-1.5">Fecha de Pago *</label>
+              <input id="pay-fecha" type="date" required class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+
+            <div>
+              <label for="pay-referencia" class="block text-sm font-bold text-slate-700 mb-1.5">N° Comprobante / Transferencia / Nómina *</label>
+              <input id="pay-referencia" type="text" required placeholder="Ej. Transf. BCI #482910 / Liquidación Dic 2026" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-base text-slate-900 outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+
+            <div>
+              <label for="pay-nota" class="block text-sm font-bold text-slate-700 mb-1.5">Observación (Opcional)</label>
+              <textarea id="pay-nota" rows="2" placeholder="Comentarios adicionales del pago..." class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+            </div>
+          </div>
+
+          <!-- Opción de Revertir Pago (solo si ya está pagada y es rol pagos) -->
+          <div id="pay-revert-box" class="hidden bg-rose-50/80 border border-rose-200 rounded-2xl p-4 space-y-3">
+            <p class="text-xs font-extrabold uppercase text-rose-700 flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Revertir Pago a Pendiente</span>
+            </p>
+            <input id="pay-revert-reason" type="text" placeholder="Motivo obligatorio para revertir (ej. error de cuenta)..." class="w-full bg-white border border-rose-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+            <button type="button" onclick="window.appActions.revertCommissionPayment()" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">
+              Revertir a Pendiente
+            </button>
+          </div>
+
+          <!-- Historial de Auditoría de Pagos -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="history" class="w-4 h-4 text-violet-600"></i>
+              <span>Historial de Auditoría de Pagos</span>
+            </h4>
+            <div id="pay-history-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <div class="bg-white px-5 py-3.5 border-t border-slate-200 flex items-center gap-3 shrink-0 safe-pb">
+          <button type="button" onclick="window.appActions.closePaymentModal()" class="px-5 py-3.5 rounded-2xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50 transition">Cerrar</button>
+          <button id="btn-submit-payment" type="submit" class="flex-1 py-3.5 px-5 rounded-2xl bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white text-base font-bold shadow-lg shadow-violet-600/25 transition flex items-center justify-center gap-2">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            <span id="btn-submit-payment-label">Confirmar Pago</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1041,8 +1256,660 @@
     const ROLE_BADGE = {
       'tecnico': { label: 'Técnico', cls: 'bg-sky-500/20 text-sky-300 border border-sky-500/30' },
       'comercial': { label: 'Comercial', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' },
+      'pagos': { label: 'Encargado de Pagos', cls: 'bg-violet-500/20 text-violet-300 border border-violet-500/30' },
       'admin': { label: 'Admin', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }
     };
+
+    const MANUAL_OPT = '__MANUAL__';
+
+    const EQUIPMENT_CATALOG = [
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Rotativo",
+        "marca": "Zucchelli",
+        "modelo": "Rotor 60x80G"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Rotativo",
+        "marca": "Zucchelli",
+        "modelo": "Fanton 60x80 (s/lev)"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Rotativo",
+        "marca": "Zucchelli",
+        "modelo": "Minifanton 60x40 Gas"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Rotativo",
+        "marca": "Zucchelli",
+        "modelo": "Minifanton 60x40 Eléctrico"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Rotativo",
+        "marca": "Zucchelli",
+        "modelo": "Baby 60x40 Gas"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Rotativo",
+        "marca": "Zucchelli",
+        "modelo": "Baby 60x40 Eléctrico (F-BABY4060 TE)"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Rotativo",
+        "marca": "Zucchelli",
+        "modelo": "Rotatorio de Carro 80x80"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Rotativo",
+        "marca": "Unique",
+        "modelo": "Rotatorio 1 Carro 18 ban 60x40 Gas"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector Eléctrico",
+        "marca": "Unox",
+        "modelo": "Linemicro Anna"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector Eléctrico",
+        "marca": "Unox",
+        "modelo": "Linemiss Elena 3 ban 60x40"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector Eléctrico",
+        "marca": "Unox",
+        "modelo": "Bakerlux Shop.Pro 4 ban 46x33"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector Eléctrico",
+        "marca": "Unox",
+        "modelo": "Bakerlux Shop.Pro Master 4 ban 46x33"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector Eléctrico",
+        "marca": "Unox",
+        "modelo": "Bakerlux Shop.Pro 3 ban 60x40"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector Eléctrico",
+        "marca": "Unox",
+        "modelo": "Bakerlux Shop.Pro LED 4 ban 60x40"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector Eléctrico",
+        "marca": "Unox",
+        "modelo": "Bakerlux 6 ban 60x40"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector Eléctrico",
+        "marca": "Unox",
+        "modelo": "Bakerlux 10 ban 60x40"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector a Gas",
+        "marca": "Unox",
+        "modelo": "Bakerlux 6 ban 60x40 Gas"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Convector a Gas",
+        "marca": "Unox",
+        "modelo": "Bakerlux 10 ban 60x40 Gas"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Combinado",
+        "marca": "Unox",
+        "modelo": "Bakertop 4 ban 60x40 Eléctrico"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Combinado",
+        "marca": "Unox",
+        "modelo": "Bakertop Mind.Maps Plus 10 ban 60x40 Gas"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Combinado",
+        "marca": "Unox",
+        "modelo": "Bakertop Mind.Maps Big Plus 16 ban Gas"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Cocción Acelerada",
+        "marca": "Unox",
+        "modelo": "Speed Compact ECO 30x30 (XEMA-01NS-MCDN)"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso Eléctrico",
+        "marca": "Unique",
+        "modelo": "UHP 60x40E (UHP1 6040E)"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso a Gas",
+        "marca": "Unique",
+        "modelo": "UHP 60x40G"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso",
+        "marca": "Unique",
+        "modelo": "UHP1 ECO"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso",
+        "marca": "Unique",
+        "modelo": "UHP2 ECO"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso",
+        "marca": "Unique",
+        "modelo": "UHP3 ECO"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso",
+        "marca": "Unique Pro",
+        "modelo": "UHP3 PRO"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso",
+        "marca": "Unique Pro",
+        "modelo": "UHP9 PRO"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso a Gas",
+        "marca": "Unique Pro",
+        "modelo": "UHP12 PRO (U-HP12)"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso Modular",
+        "marca": "Kolb",
+        "modelo": "Horno de Piso Modular Eléctrico 2 Cámaras"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso Ciclotérmico",
+        "marca": "Zucchelli",
+        "modelo": "Horno de Piso Ciclotérmico Gas-Petróleo"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno de Piso Tubos Anulares",
+        "marca": "Logiudice Forni",
+        "modelo": "LF 422"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Pizzero / Masa Madre",
+        "marca": "PizzaMaster",
+        "modelo": "PM351ED1"
+      },
+      {
+        "categoria": "Hornos",
+        "tipo": "Horno Modular a Gas",
+        "marca": "Modular",
+        "modelo": "FCG 101"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Unique Emporio",
+        "modelo": "Espiral 1 Velocidad 3 kg"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Unique Emporio",
+        "modelo": "Espiral Velocidad Variable 3 kg"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Unique Emporio",
+        "modelo": "UA4 (1 Velocidad 4 kg)"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Unique Emporio",
+        "modelo": "Espiral Velocidad Variable 4 kg"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Unique Emporio",
+        "modelo": "UA8"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Unique",
+        "modelo": "UA20"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Unique",
+        "modelo": "UA20DV"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Unique Pro",
+        "modelo": "UA160"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Maquipan",
+        "modelo": "SP40"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Logiudice Forni",
+        "modelo": "IRIS80"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora Espiral",
+        "marca": "Logiudice Forni",
+        "modelo": "IRIS160"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora de Brazos",
+        "marca": "Unique Emporio",
+        "modelo": "Sobremesa 3 kg"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Amasadora de Brazos",
+        "marca": "Unique Emporio",
+        "modelo": "Sobremesa 5 kg"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Batidora Planetaria",
+        "marca": "Unique Emporio",
+        "modelo": "UB7"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Batidora Planetaria",
+        "marca": "Unique Emporio",
+        "modelo": "Planetaria 10 L"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Batidora Planetaria",
+        "marca": "Unique",
+        "modelo": "Planetaria 20 L"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Batidora Planetaria",
+        "marca": "Sinmag",
+        "modelo": "SM-201"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Batidora Planetaria",
+        "marca": "Sinmag",
+        "modelo": "SM-401"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Batidora Planetaria",
+        "marca": "Sinmag",
+        "modelo": "SM-60L / SM-80L"
+      },
+      {
+        "categoria": "Amasado y Batido",
+        "tipo": "Batidora Planetaria",
+        "marca": "Starmix",
+        "modelo": "Línea Planetaria Industrial"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Sobadora de Masas",
+        "marca": "Maquipan",
+        "modelo": "S-500E"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Sobadora de Masas",
+        "marca": "Maquipan",
+        "modelo": "SM600"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Laminadora de Sobremesón",
+        "marca": "Unique",
+        "modelo": "UL380"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Laminadora de Pedestal",
+        "marca": "Unique Pro",
+        "modelo": "Laminadora de Pedestal Unique"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Laminadora de Sobremesón",
+        "marca": "Sinmag",
+        "modelo": "SM-520"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Laminadora de Pedestal",
+        "marca": "Sinmag",
+        "modelo": "SM-630"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Laminadora de Sobremesón",
+        "marca": "Flamic",
+        "modelo": "Sobremesón Cilindro 45 cm"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Laminadora de Pedestal",
+        "marca": "Flamic",
+        "modelo": "SF600VDX1400"
+      },
+      {
+        "categoria": "Sobado y Laminado",
+        "tipo": "Laminadora de Pedestal",
+        "marca": "Flamic",
+        "modelo": "SF600DX1400"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Divisora Ovilladora",
+        "marca": "Unique",
+        "modelo": "Divisora Ovilladora 30-100 gr"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Divisora Ovilladora",
+        "marca": "Sinmag",
+        "modelo": "SM-430 (40-120 gr)"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Divisora Ovilladora",
+        "marca": "Vitella",
+        "modelo": "Manual 12-30 gr"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Divisora Ovilladora",
+        "marca": "Vitella",
+        "modelo": "SPA A 30"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Formadora de Barras",
+        "marca": "Unique",
+        "modelo": "U-FP38"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Rebanadora de Pan",
+        "marca": "Unique Emporio",
+        "modelo": "U-R32"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Rebanadora de Pan",
+        "marca": "Sinmag",
+        "modelo": "SM-302S"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Rebanadora de Pan",
+        "marca": "Sinmag",
+        "modelo": "SM-32S"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Rebanadora de Cinta",
+        "marca": "Sinmag",
+        "modelo": "HS-3"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Rebanadora de Cinta",
+        "marca": "Sinmag",
+        "modelo": "HS-3S"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Rebanadora Horizontal",
+        "marca": "JAC",
+        "modelo": "ZIP"
+      },
+      {
+        "categoria": "Corte, Formado y Rebanado",
+        "tipo": "Descortezadora de Pan",
+        "marca": "Sinmag",
+        "modelo": "SX-30"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Armario de Fermentación",
+        "marca": "Sinmag",
+        "modelo": "SM-32S"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Kit de Fermentación",
+        "marca": "Sinmag",
+        "modelo": "ST-200"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Cámara Fermentación Tradicional",
+        "marca": "Sinmag",
+        "modelo": "1 Puerta - 3 Carros"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Cámara Fermentación Tradicional",
+        "marca": "Sinmag",
+        "modelo": "2 Puertas - 6 Carros"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Cámara Fermentación Tradicional",
+        "marca": "Sinmag",
+        "modelo": "2 Puertas - 9 Carros"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Cámara Fermentación Controlada",
+        "marca": "Colip",
+        "modelo": "1 Puerta - 3 Carros"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Cámara Fermentación Controlada",
+        "marca": "Colip",
+        "modelo": "2 Puertas - 6 Carros"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Cámara Fermentación Controlada",
+        "marca": "Colip",
+        "modelo": "2 Puertas - 9 Carros (CCFC2P9CAD)"
+      },
+      {
+        "categoria": "Fermentación",
+        "tipo": "Fermentadora / Ultracongelador",
+        "marca": "Kolb",
+        "modelo": "Línea Fermentación Controlada"
+      },
+      {
+        "categoria": "Frío y Abatimiento",
+        "tipo": "Armario Ultracongelador / Abatidor",
+        "marca": "Colip",
+        "modelo": "AC1P20TE"
+      },
+      {
+        "categoria": "Frío y Abatimiento",
+        "tipo": "Abatidor y Congelador",
+        "marca": "Infrico",
+        "modelo": "VS101L"
+      },
+      {
+        "categoria": "Frío y Abatimiento",
+        "tipo": "Armario de Congelación",
+        "marca": "Unique",
+        "modelo": "UACP2"
+      },
+      {
+        "categoria": "Frío y Abatimiento",
+        "tipo": "Mesón Refrigerado",
+        "marca": "Unique",
+        "modelo": "UMR2P1500"
+      },
+      {
+        "categoria": "Frío y Abatimiento",
+        "tipo": "Refrigerador Vertical",
+        "marca": "Hudson",
+        "modelo": "Refrigerador Vertical 1 Puerta"
+      },
+      {
+        "categoria": "Frío y Abatimiento",
+        "tipo": "Visicooler",
+        "marca": "Hudson",
+        "modelo": "Visicooler 1 Puerta 350 L"
+      },
+      {
+        "categoria": "Frío y Abatimiento",
+        "tipo": "Refrigeración Profesional",
+        "marca": "Infrico",
+        "modelo": "Línea Armarios y Mesas Refrigeradas"
+      },
+      {
+        "categoria": "Exhibición y Vitrinas",
+        "tipo": "Vitrina Refrigerada",
+        "marca": "Unique",
+        "modelo": "UVR-650"
+      },
+      {
+        "categoria": "Exhibición y Vitrinas",
+        "tipo": "Vitrina Refrigerada",
+        "marca": "Unique",
+        "modelo": "UVR1500"
+      },
+      {
+        "categoria": "Exhibición y Vitrinas",
+        "tipo": "Vitrina Refrigerada",
+        "marca": "Unique",
+        "modelo": "VRP831V"
+      },
+      {
+        "categoria": "Exhibición y Vitrinas",
+        "tipo": "Vitrina Barquillera",
+        "marca": "Unique",
+        "modelo": "Barquillera 6 Sabores 120 cm"
+      },
+      {
+        "categoria": "Exhibición y Vitrinas",
+        "tipo": "Vitrina Refrigerada Modular",
+        "marca": "Juniper",
+        "modelo": "Juniper 1,3 mts"
+      },
+      {
+        "categoria": "Exhibición y Vitrinas",
+        "tipo": "Vitrina Sobremesa Neutra",
+        "marca": "Maquipan",
+        "modelo": "VISTA P2N"
+      },
+      {
+        "categoria": "Exhibición y Vitrinas",
+        "tipo": "Vitrina Refrigerada",
+        "marca": "Infrico",
+        "modelo": "Línea Vitrinas Pasteleras"
+      },
+      {
+        "categoria": "Otros y Complementarios",
+        "tipo": "Dosificadora / Inyectadora",
+        "marca": "Beldos",
+        "modelo": "Línea Dosificación e Inyección"
+      },
+      {
+        "categoria": "Otros y Complementarios",
+        "tipo": "Sartén Basculante Eléctrico",
+        "marca": "Firex",
+        "modelo": "BR1E1201"
+      },
+      {
+        "categoria": "Otros y Complementarios",
+        "tipo": "Marmita Industrial",
+        "marca": "Firex",
+        "modelo": "Línea Marmitas Industriales"
+      },
+      {
+        "categoria": "Otros y Complementarios",
+        "tipo": "Cafetera Automática",
+        "marca": "Unique Emporio",
+        "modelo": "UMC60TA"
+      },
+      {
+        "categoria": "Otros y Complementarios",
+        "tipo": "Plancha Paninis",
+        "marca": "Unique Emporio",
+        "modelo": "EOLIO RR"
+      },
+      {
+        "categoria": "Otros y Complementarios",
+        "tipo": "Carro Bandejero Cocción",
+        "marca": "Unique",
+        "modelo": "Carro Cocción 60x40 cm"
+      }
+    ];
+
+    const ENERGY_OPTIONS = [
+      'Eléctrica',
+      'Gas Licuado (GLP)',
+      'Gas Natural (GN)',
+      'Petróleo',
+      'Dual (Gas / Petróleo)',
+      'Manual / Sin energía',
+      'Otra'
+    ];
+
+    const VOLTAGE_OPTIONS = [
+      'Monofásico (220V)',
+      'Trifásico (380V)',
+      'Otro voltaje'
+    ];
 
     let app, auth, db;
     let currentUser = null;
@@ -1054,6 +1921,8 @@
     let unsubUsers = null;
 
     let techFilterChip = 'Todas';
+    let pagosFilterChip = 'Pendientes';
+    let newOppEquipos = [];
     let newOppPhotos = [];
     let editingOppId = null;
     let currentCommType = 'porcentaje';
@@ -1083,6 +1952,35 @@
       } catch { return iso; }
     };
 
+    const formatISODateOnly = (ymd) => {
+      if (!ymd) return '-';
+      try {
+        const parts = String(ymd).split('-');
+        if (parts.length === 3) {
+          const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+        return formatDate(ymd);
+      } catch { return ymd; }
+    };
+
+    const getTodayYMD = () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+
+    const getPendingDays = (opp) => {
+      const refIso = opp.fechaGanada || opp.updatedAt || opp.createdAt;
+      if (!refIso) return 0;
+      const ms = Date.now() - new Date(refIso).getTime();
+      return Math.max(0, Math.floor(ms / (1000 * 60 * 60 * 24)));
+    };
+
+    const isRolePagos = () => currentUserProfile?.rol === 'pagos';
+
     function formatContactLink(contact) {
       const raw = String(contact || '').trim();
       if (!raw) return '-';
@@ -1094,6 +1992,149 @@
         return `<a href="tel:${escapeHTML(digits)}" class="underline decoration-indigo-300">${escapeHTML(raw)}</a>`;
       }
       return escapeHTML(raw);
+    }
+
+    function formatMapsLink(address) {
+      const raw = String(address || '').trim();
+      if (!raw) return 'No indicada';
+      const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(raw);
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline decoration-indigo-300 inline-flex items-center gap-1">${escapeHTML(raw)}</a>`;
+    }
+
+    function uniqueOrdered(arr) {
+      return Array.from(new Set(arr.filter(Boolean)));
+    }
+
+    function getCatalogCategorias() {
+      return uniqueOrdered(EQUIPMENT_CATALOG.map(x => x.categoria));
+    }
+
+    function getCatalogTipos(categoria) {
+      return uniqueOrdered(EQUIPMENT_CATALOG.filter(x => x.categoria === categoria).map(x => x.tipo));
+    }
+
+    function getCatalogMarcas(categoria, tipo) {
+      return uniqueOrdered(EQUIPMENT_CATALOG.filter(x => x.categoria === categoria && x.tipo === tipo).map(x => x.marca));
+    }
+
+    function getCatalogModelos(categoria, tipo, marca) {
+      return uniqueOrdered(EQUIPMENT_CATALOG.filter(x => x.categoria === categoria && x.tipo === tipo && x.marca === marca).map(x => x.modelo));
+    }
+
+    function createBlankEquipo() {
+      return {
+        id: 'eq-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        catSel: '',
+        tipoSel: '',
+        marcaSel: '',
+        modeloSel: '',
+        categoria: '',
+        tipoEquipo: '',
+        marca: '',
+        modelo: '',
+        serie: '',
+        energia: '',
+        voltaje: '',
+        voltajeDetalle: '',
+        energiaDetalle: ''
+      };
+    }
+
+    function buildEnergySummary(eq) {
+      const en = String(eq.energia || '').trim();
+      if (!en) return '';
+      if (en === 'Eléctrica') {
+        const v = String(eq.voltaje || '').trim();
+        if (v === 'Otro voltaje') {
+          const vd = String(eq.voltajeDetalle || '').trim();
+          return vd ? `Eléctrica (${vd})` : 'Eléctrica';
+        }
+        return v ? `Eléctrica - ${v}` : 'Eléctrica';
+      }
+      if (en === 'Otra') {
+        const ed = String(eq.energiaDetalle || '').trim();
+        return ed ? `Otra (${ed})` : 'Otra';
+      }
+      return en;
+    }
+
+    function getOpportunityEquipos(opp) {
+      if (Array.isArray(opp?.equipos) && opp.equipos.length > 0) {
+        return opp.equipos.map(eq => {
+          const energiaResumen = String(eq.energiaResumen || buildEnergySummary(eq) || '').trim();
+          return {
+            categoria: String(eq.categoria || '').trim(),
+            tipoEquipo: String(eq.tipoEquipo || '').trim(),
+            marca: String(eq.marca || '').trim(),
+            modelo: String(eq.modelo || '').trim(),
+            serie: String(eq.serie || '').trim(),
+            energia: String(eq.energia || '').trim(),
+            voltaje: String(eq.voltaje || '').trim(),
+            energiaResumen,
+            esManual: Boolean(eq.esManual)
+          };
+        }).filter(eq => eq.tipoEquipo || eq.marca || eq.modelo || eq.serie);
+      }
+      if (opp?.equipo && String(opp.equipo).trim()) {
+        return [{ legacy: String(opp.equipo).trim() }];
+      }
+      return [];
+    }
+
+    function formatSingleEquipoText(eq) {
+      if (eq.legacy) return eq.legacy;
+      const parts = [eq.tipoEquipo, eq.marca, eq.modelo].filter(Boolean).join(' ');
+      const withSerie = eq.serie ? `${parts} (Serie: ${eq.serie})` : parts;
+      const energy = eq.energiaResumen || buildEnergySummary(eq);
+      return energy ? `${withSerie} [${energy}]` : withSerie;
+    }
+
+    function formatEquiposSummary(opp) {
+      const list = getOpportunityEquipos(opp);
+      if (!list.length) return '';
+      return list.map(formatSingleEquipoText).join(' | ');
+    }
+
+    function renderEquiposCardsHTML(opp) {
+      const list = getOpportunityEquipos(opp);
+      if (!list.length) {
+        return '<p class="text-sm text-slate-400 italic">No especificado</p>';
+      }
+      return list.map((eq, idx) => {
+        if (eq.legacy) {
+          return `<div class="bg-white rounded-xl p-3 border border-slate-200 text-sm font-semibold text-slate-800">${escapeHTML(eq.legacy)}</div>`;
+        }
+        const energyText = eq.energiaResumen || buildEnergySummary(eq);
+        const isElectric = String(eq.energia || '').toLowerCase().includes('eléctrica') || energyText.toLowerCase().includes('eléctrica');
+        const energyBadgeCls = isElectric
+          ? 'bg-sky-50 text-sky-800 border-sky-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200';
+        return `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold uppercase text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg">Equipo #${idx + 1}</span>
+                ${eq.categoria ? `<span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg">${escapeHTML(eq.categoria)}</span>` : ''}
+                ${eq.esManual ? `<span class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">Manual</span>` : ''}
+              </div>
+              ${eq.serie ? `<span class="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">S/N: ${escapeHTML(eq.serie)}</span>` : '<span class="text-xs text-slate-400">Sin serie</span>'}
+            </div>
+            ${eq.tipoEquipo ? `<div class="text-sm font-bold text-slate-900">${escapeHTML(eq.tipoEquipo)}</div>` : ''}
+            <div class="grid grid-cols-2 gap-2 text-sm">
+              <div><span class="text-xs text-slate-500 block">Marca</span><strong class="text-slate-900">${escapeHTML(eq.marca || '-')}</strong></div>
+              <div><span class="text-xs text-slate-500 block">Modelo</span><strong class="text-slate-900">${escapeHTML(eq.modelo || '-')}</strong></div>
+            </div>
+            ${energyText ? `
+              <div class="pt-1.5 border-t border-slate-100 flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border ${energyBadgeCls}">
+                  <i data-lucide="${isElectric ? 'zap' : 'flame'}" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHTML(energyText)}</span>
+                </span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function showToast(msg, type = 'success') {
@@ -1307,20 +2348,26 @@
         tabs.push({ id: 'mis-oportunidades', label: 'Mis Oportunidades', short: 'Inicio', icon: 'wrench' });
       } else if (rol === 'comercial') {
         tabs.push({ id: 'comercial', label: 'Panel Comercial', short: 'Comercial', icon: 'line-chart' });
-        tabs.push({ id: 'reportes', label: 'Comisiones', short: 'Comisiones', icon: 'award' });
+        tabs.push({ id: 'pagos', label: 'Pagos', short: 'Pagos', icon: 'wallet' });
+        tabs.push({ id: 'reportes', label: 'Comisiones', short: 'Comis.', icon: 'award' });
+      } else if (rol === 'pagos') {
+        tabs.push({ id: 'pagos', label: 'Pagos de Comisiones', short: 'Pagos', icon: 'wallet' });
+        tabs.push({ id: 'reportes', label: 'Reporte Comisiones', short: 'Comisiones', icon: 'award' });
       } else if (rol === 'admin') {
         tabs.push({ id: 'comercial', label: 'Panel Comercial', short: 'Comercial', icon: 'line-chart' });
         tabs.push({ id: 'mis-oportunidades', label: 'Mis Oportunidades', short: 'Mías', icon: 'wrench' });
-        tabs.push({ id: 'reportes', label: 'Comisiones', short: 'Comisiones', icon: 'award' });
+        tabs.push({ id: 'pagos', label: 'Pagos', short: 'Pagos', icon: 'wallet' });
+        tabs.push({ id: 'reportes', label: 'Comisiones', short: 'Comis.', icon: 'award' });
         tabs.push({ id: 'usuarios', label: 'Usuarios', short: 'Usuarios', icon: 'users' });
       }
 
       // Desktop Top Nav
       const nav = document.getElementById('main-nav');
       nav.innerHTML = tabs.map(t => `
-        <button id="nav-${t.id}" type="button" onclick="window.appActions.switchView('${t.id}')" class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap">
+        <button id="nav-${t.id}" type="button" onclick="window.appActions.switchView('${t.id}')" class="relative flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap">
           <i data-lucide="${t.icon}" class="w-4 h-4"></i>
           <span>${t.label}</span>
+          ${t.id === 'pagos' ? `<span id="nav-pagos-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold leading-none">0</span>` : ''}
         </button>
       `).join('');
 
@@ -1339,23 +2386,39 @@
             </button>
           </div>
         `;
+      } else if (rol === 'pagos') {
+        mobileNav.innerHTML = `
+          <div class="grid grid-cols-2 items-center px-3 py-1.5 gap-2">
+            ${tabs.map(t => `
+              <button id="mnav-${t.id}" type="button" onclick="window.appActions.switchView('${t.id}')" class="relative flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-bold transition">
+                <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+                <span>${t.short}</span>
+                ${t.id === 'pagos' ? `<span id="mnav-pagos-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-extrabold leading-none">0</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        `;
       } else {
-        const colsClass = tabs.length === 2 ? 'grid-cols-3' : 'grid-cols-4';
+        const showExtraNew = rol === 'comercial';
+        const totalCols = tabs.length + (showExtraNew ? 1 : 0);
+        const colsMap = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5' };
+        const colsClass = colsMap[totalCols] || 'grid-cols-4';
         const itemsHtml = tabs.map(t => `
-          <button id="mnav-${t.id}" type="button" onclick="window.appActions.switchView('${t.id}')" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-xs font-bold transition">
+          <button id="mnav-${t.id}" type="button" onclick="window.appActions.switchView('${t.id}')" class="relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[11px] font-bold transition">
             <i data-lucide="${t.icon}" class="w-5 h-5"></i>
             <span class="truncate max-w-full">${t.short}</span>
+            ${t.id === 'pagos' ? `<span id="mnav-pagos-badge" class="hidden absolute top-1 right-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold leading-none">0</span>` : ''}
           </button>
         `).join('');
 
-        const extraNewBtn = tabs.length === 2 ? `
-          <button type="button" onclick="window.appActions.openNewOppModal()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-xs font-bold text-indigo-600">
+        const extraNewBtn = showExtraNew ? `
+          <button type="button" onclick="window.appActions.openNewOppModal()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[11px] font-bold text-indigo-600">
             <span class="w-8 h-8 -mt-1 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-md"><i data-lucide="plus" class="w-5 h-5"></i></span>
             <span>Nueva</span>
           </button>
         ` : '';
 
-        mobileNav.innerHTML = `<div class="grid ${colsClass} items-center px-2 py-1 gap-1">${itemsHtml}${extraNewBtn}</div>`;
+        mobileNav.innerHTML = `<div class="grid ${colsClass} items-center px-1.5 py-1 gap-1">${itemsHtml}${extraNewBtn}</div>`;
       }
 
       // Suscripción Firestore (aislamiento estricto para técnicos)
@@ -1368,18 +2431,20 @@
         opportunities = snap.docs
           .map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        updatePendingPaymentsBadge();
         renderActiveView();
       }, (err) => {
         console.error('Error Firestore oportunidades:', err);
         showToast('Error de permisos al leer oportunidades.', 'error');
       });
 
-      if (rol === 'comercial' || rol === 'admin') {
+      if (rol === 'comercial' || rol === 'admin' || rol === 'pagos') {
         unsubUsers = onSnapshot(collection(db, 'usuarios'), (snap) => {
           allUsers = snap.docs
             .map(d => ({ uid: d.id, ...d.data() }))
             .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
           populateCommercialFilters();
+          populatePaymentsFilters();
           if (currentView === 'usuarios') renderUsersView();
         }, (err) => {
           console.error('Error Firestore usuarios:', err);
@@ -1390,9 +2455,19 @@
       switchView(tabs[0].id);
     }
 
+    function updatePendingPaymentsBadge() {
+      const pendingCount = opportunities.filter(o => o.estado === 'Ganada' && (Number(o.comisionMonto) || 0) > 0 && !o.comisionPagada).length;
+      ['nav-pagos-badge', 'mnav-pagos-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = pendingCount;
+        el.classList.toggle('hidden', pendingCount === 0);
+      });
+    }
+
     function switchView(viewId) {
       currentView = viewId;
-      ['mis-oportunidades', 'comercial', 'reportes', 'usuarios'].forEach(v => {
+      ['mis-oportunidades', 'comercial', 'pagos', 'reportes', 'usuarios'].forEach(v => {
         const sec = document.getElementById(`view-${v}`);
         const navBtn = document.getElementById(`nav-${v}`);
         const mNavBtn = document.getElementById(`mnav-${v}`);
@@ -1407,14 +2482,14 @@
           navBtn.classList.toggle('hover:text-white', !active);
         }
         if (mNavBtn) {
-          if (currentUserProfile?.rol === 'tecnico') {
+          if (currentUserProfile?.rol === 'tecnico' || currentUserProfile?.rol === 'pagos') {
             mNavBtn.className = active
-              ? 'flex items-center justify-center gap-2 py-3 rounded-2xl bg-indigo-50 text-indigo-700 text-sm font-extrabold border border-indigo-200 transition'
-              : 'flex items-center justify-center gap-2 py-3 rounded-2xl text-slate-600 text-sm font-bold transition';
+              ? 'relative flex items-center justify-center gap-2 py-3 rounded-2xl bg-indigo-50 text-indigo-700 text-sm font-extrabold border border-indigo-200 transition'
+              : 'relative flex items-center justify-center gap-2 py-3 rounded-2xl text-slate-600 text-sm font-bold transition';
           } else {
             mNavBtn.className = active
-              ? 'flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-xs font-extrabold text-indigo-600 bg-indigo-50/90 transition'
-              : 'flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-xs font-semibold text-slate-500 transition';
+              ? 'relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[11px] font-extrabold text-indigo-600 bg-indigo-50/90 transition'
+              : 'relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[11px] font-semibold text-slate-500 transition';
           }
         }
       });
@@ -1433,6 +2508,7 @@
     function renderActiveView() {
       if (currentView === 'mis-oportunidades') renderMyOpportunitiesView();
       if (currentView === 'comercial') renderCommercialView();
+      if (currentView === 'pagos') renderPaymentsView();
       if (currentView === 'reportes') renderReportsView();
       if (currentView === 'usuarios') renderUsersView();
       lucide.createIcons();
@@ -1547,7 +2623,18 @@
                 ${imgs.length > 0 ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"><i data-lucide="camera" class="w-3.5 h-3.5 text-indigo-600"></i>${imgs.length}</span>` : ''}
               </div>
 
-              ${o.equipo ? `<div class="text-sm text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/70"><strong class="text-slate-900">Equipo:</strong> ${escapeHTML(o.equipo)}</div>` : ''}
+              ${(o.direccion || o.ubicacionEquipos) ? `
+                <div class="text-sm text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/70 space-y-1">
+                  ${o.direccion ? `<div class="flex items-start gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i><span><strong class="text-slate-900">Dirección:</strong> ${escapeHTML(o.direccion)}</span></div>` : ''}
+                  ${o.ubicacionEquipos ? `<div class="flex items-start gap-1.5"><i data-lucide="locate-fixed" class="w-4 h-4 text-slate-500 shrink-0 mt-0.5"></i><span><strong class="text-slate-900">Ubicación:</strong> ${escapeHTML(o.ubicacionEquipos)}</span></div>` : ''}
+                </div>
+              ` : ''}
+              ${(() => {
+                const eqs = getOpportunityEquipos(o);
+                if (!eqs.length) return '';
+                const label = eqs.length > 1 ? `Equipos (${eqs.length})` : 'Equipo';
+                return `<div class="text-sm text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/70"><strong class="text-slate-900">${label}:</strong> ${escapeHTML(eqs.map(formatSingleEquipoText).join(' • '))}</div>`;
+              })()}
               <p class="text-[15px] text-slate-700 leading-relaxed line-clamp-3">${escapeHTML(o.descripcion)}</p>
 
               ${imgs.length > 0 ? `
@@ -1563,20 +2650,28 @@
 
             <div class="pt-3 border-t border-slate-100 space-y-3">
               ${isWon ? `
-                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
-                  <div>
-                    <p class="text-xs font-bold text-emerald-700 uppercase">Tu Comisión</p>
-                    <p class="text-xl font-extrabold text-emerald-800">${formatCLP(o.comisionMonto)}</p>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-bold text-emerald-700 uppercase">Tu Comisión</p>
+                      <p class="text-xl font-extrabold text-emerald-800">${formatCLP(o.comisionMonto)}</p>
+                    </div>
+                    <span class="text-xs font-extrabold px-3 py-1.5 rounded-full ${o.comisionPagada ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
+                      ${o.comisionPagada ? 'Pagada' : 'Pendiente de pago'}
+                    </span>
                   </div>
-                  <span class="text-xs font-extrabold px-3 py-1.5 rounded-full ${o.comisionPagada ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
-                    ${o.comisionPagada ? 'Pagada' : 'Pendiente'}
-                  </span>
+                  ${o.comisionPagada ? `
+                    <div class="text-xs text-emerald-800 bg-white/80 rounded-xl px-3 py-2 border border-emerald-200/70 flex flex-wrap items-center justify-between gap-1">
+                      <span><strong>Fecha de pago:</strong> ${formatISODateOnly(o.comisionFechaPago)}</span>
+                      ${o.comisionReferenciaPago ? `<span class="font-mono text-emerald-900">Ref: ${escapeHTML(o.comisionReferenciaPago)}</span>` : ''}
+                    </div>
+                  ` : ''}
                 </div>
               ` : ''}
 
               <div class="flex items-center justify-between text-sm text-slate-600">
                 <span>Comercial: <strong class="text-slate-900">${escapeHTML(o.comercialNombre || 'Sin asignar')}</strong></span>
-                ${o.montoEstimado ? `<span class="font-bold text-slate-700">Est. ${formatCLP(o.montoEstimado)}</span>` : ''}
+                ${(currentUserProfile?.rol !== 'tecnico' && o.montoEstimado) ? `<span class="font-bold text-slate-700">Est. ${formatCLP(o.montoEstimado)}</span>` : ''}
               </div>
 
               <button type="button" onclick="window.appActions.openDetailModal('${o.id}')" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-indigo-50 active:scale-[0.99] text-indigo-700 font-bold text-sm flex items-center justify-center gap-1.5 transition">
@@ -1685,7 +2780,8 @@
         if (fType && o.tipo !== fType) return false;
         if (fTech && o.tecnicoNombre !== fTech) return false;
         if (q) {
-          const hay = `${o.codigo} ${o.cliente} ${o.rutCliente} ${o.equipo} ${o.contacto} ${o.descripcion} ${o.tecnicoNombre}`.toLowerCase();
+          const eqSearch = formatEquiposSummary(o);
+          const hay = `${o.codigo} ${o.cliente} ${o.rutCliente} ${o.direccion || ''} ${o.ubicacionEquipos || ''} ${eqSearch} ${o.contacto} ${o.descripcion} ${o.tecnicoNombre}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1719,7 +2815,11 @@
             </td>
             <td class="py-4 px-4 align-top max-w-xs">
               <div class="font-bold text-slate-900">${escapeHTML(o.cliente)}</div>
-              ${o.equipo ? `<div class="text-xs text-slate-500 truncate mt-0.5">${escapeHTML(o.equipo)}</div>` : ''}
+              ${o.direccion ? `<div class="text-xs text-slate-500 truncate mt-0.5">${escapeHTML(o.direccion)}</div>` : ''}
+              ${(() => {
+                const eqSum = formatEquiposSummary(o);
+                return eqSum ? `<div class="text-xs text-indigo-700 font-medium truncate mt-0.5">${escapeHTML(eqSum)}</div>` : '';
+              })()}
             </td>
             <td class="py-4 px-4 align-top">
               <div class="text-xs font-semibold text-slate-700">${escapeHTML(o.tipo)}</div>
@@ -1777,7 +2877,14 @@
                 <span class="text-slate-500">Comercial:</span>
                 <strong class="text-slate-800 text-right">${escapeHTML(o.comercialNombre || 'Sin asignar')}</strong>
               </div>
-              ${o.equipo ? `<div class="pt-1.5 border-t border-slate-200/70 text-slate-700"><strong class="text-slate-900">Equipo:</strong> ${escapeHTML(o.equipo)}</div>` : ''}
+              ${o.direccion ? `<div class="pt-1.5 border-t border-slate-200/70 text-slate-700"><strong class="text-slate-900">Dirección:</strong> ${escapeHTML(o.direccion)}</div>` : ''}
+              ${o.ubicacionEquipos ? `<div class="text-slate-700"><strong class="text-slate-900">Ubicación:</strong> ${escapeHTML(o.ubicacionEquipos)}</div>` : ''}
+              ${(() => {
+                const eqs = getOpportunityEquipos(o);
+                if (!eqs.length) return '';
+                const label = eqs.length > 1 ? `Equipos (${eqs.length})` : 'Equipo';
+                return `<div class="pt-1.5 border-t border-slate-200/70 text-slate-700"><strong class="text-slate-900">${label}:</strong> ${escapeHTML(eqs.map(formatSingleEquipoText).join(' • '))}</div>`;
+              })()}
             </div>
 
             <div class="flex items-center justify-between bg-slate-50/80 rounded-2xl px-4 py-3 border border-slate-100">
@@ -1802,6 +2909,345 @@
       }).join('');
       lucide.createIcons();
     }
+
+    // =========================================================
+    // 7B. VISTA: CONTROL DE PAGOS DE COMISIONES
+    // =========================================================
+    function populatePaymentsFilters() {
+      const sel = document.getElementById('pagos-filter-tech');
+      if (!sel) return;
+      const prev = sel.value;
+      const techNames = Array.from(new Set([
+        ...allUsers.filter(u => u.rol === 'tecnico').map(u => u.nombre),
+        ...opportunities.filter(o => o.estado === 'Ganada').map(o => o.tecnicoNombre)
+      ].filter(Boolean))).sort();
+
+      sel.innerHTML = '<option value="">Todos los técnicos</option>' +
+        techNames.map(n => `<option value="${escapeHTML(n)}" ${n === prev ? 'selected' : ''}>${escapeHTML(n)}</option>`).join('');
+    }
+
+    function getFilteredPaymentOpps() {
+      const wonWithComm = opportunities.filter(o => o.estado === 'Ganada' && (Number(o.comisionMonto) || 0) > 0);
+      const q = (document.getElementById('pagos-filter-search')?.value || '').toLowerCase().trim();
+      const fTech = document.getElementById('pagos-filter-tech')?.value || '';
+      const fFrom = document.getElementById('pagos-filter-from')?.value || '';
+      const fTo = document.getElementById('pagos-filter-to')?.value || '';
+
+      return wonWithComm.filter(o => {
+        if (pagosFilterChip === 'Pendientes' && o.comisionPagada) return false;
+        if (pagosFilterChip === 'Atrasadas' && (o.comisionPagada || getPendingDays(o) < 15)) return false;
+        if (pagosFilterChip === 'Pagadas' && !o.comisionPagada) return false;
+        if (fTech && o.tecnicoNombre !== fTech) return false;
+        if (fFrom || fTo) {
+          if (!o.comisionPagada || !o.comisionFechaPago) return false;
+          if (fFrom && o.comisionFechaPago < fFrom) return false;
+          if (fTo && o.comisionFechaPago > fTo) return false;
+        }
+        if (q) {
+          const hay = `${o.codigo} ${o.tecnicoNombre} ${o.cliente} ${o.comisionReferenciaPago || ''} ${o.comisionPagadaPorNombre || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        // Pendientes más antiguos primero (para que nunca se quede un pago atrás)
+        if (!a.comisionPagada && !b.comisionPagada) {
+          return new Date(a.fechaGanada || a.createdAt || 0) - new Date(b.fechaGanada || b.createdAt || 0);
+        }
+        if (!a.comisionPagada) return -1;
+        if (!b.comisionPagada) return 1;
+        return String(b.comisionFechaPago || '').localeCompare(String(a.comisionFechaPago || ''));
+      });
+    }
+
+    function renderPaymentsView() {
+      populatePaymentsFilters();
+      const canEditPayments = isRolePagos();
+      const roBanner = document.getElementById('pagos-readonly-banner');
+      if (roBanner) roBanner.classList.toggle('hidden', canEditPayments);
+
+      const wonWithComm = opportunities.filter(o => o.estado === 'Ganada' && (Number(o.comisionMonto) || 0) > 0);
+      const pendingList = wonWithComm.filter(o => !o.comisionPagada);
+      const overdueList = pendingList.filter(o => getPendingDays(o) >= 15);
+      const paidList = wonWithComm.filter(o => o.comisionPagada);
+
+      const currentMonthPrefix = getTodayYMD().slice(0, 7); // YYYY-MM
+      const paidThisMonth = paidList.filter(o => String(o.comisionFechaPago || '').startsWith(currentMonthPrefix));
+
+      const pendingTotal = pendingList.reduce((s, o) => s + (Number(o.comisionMonto) || 0), 0);
+      const paidMonthTotal = paidThisMonth.reduce((s, o) => s + (Number(o.comisionMonto) || 0), 0);
+      const paidAllTotal = paidList.reduce((s, o) => s + (Number(o.comisionMonto) || 0), 0);
+
+      document.getElementById('pagos-kpis').innerHTML = `
+        <div class="${pendingList.length > 0 ? 'bg-amber-50 border-2 border-amber-300' : 'bg-white border border-slate-200'} rounded-3xl p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-amber-800 uppercase">Pendientes por Pagar</p>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${pendingList.length > 0 ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600'}">${pendingList.length}</span>
+          </div>
+          <p class="text-3xl font-extrabold text-amber-900 mt-1">${formatCLP(pendingTotal)}</p>
+          <p class="text-xs font-semibold ${overdueList.length > 0 ? 'text-rose-700' : 'text-amber-700'} mt-1.5">
+            ${overdueList.length > 0 ? `⚠️ ${overdueList.length} con más de 15 días sin pago` : 'Sin pagos atrasados (+15 días)'}
+          </p>
+        </div>
+        <div class="bg-violet-50 rounded-3xl p-5 border border-violet-200 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-violet-700 uppercase">Pagadas este Mes</p>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-violet-600 text-white">${paidThisMonth.length}</span>
+          </div>
+          <p class="text-3xl font-extrabold text-violet-900 mt-1">${formatCLP(paidMonthTotal)}</p>
+          <p class="text-xs text-violet-700 font-medium mt-1.5">Mes en curso (${currentMonthPrefix})</p>
+        </div>
+        <div class="bg-emerald-50 rounded-3xl p-5 border border-emerald-200 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-emerald-700 uppercase">Total Pagado Histórico</p>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">${paidList.length}</span>
+          </div>
+          <p class="text-3xl font-extrabold text-emerald-900 mt-1">${formatCLP(paidAllTotal)}</p>
+          <p class="text-xs text-emerald-700 font-medium mt-1.5">Comisiones liquidadas</p>
+        </div>
+      `;
+
+      // Chips de filtro
+      const chips = [
+        { id: 'Pendientes', label: `Pendientes (${pendingList.length})` },
+        { id: 'Atrasadas', label: `Atrasadas +15d (${overdueList.length})` },
+        { id: 'Pagadas', label: `Pagadas (${paidList.length})` },
+        { id: 'Todas', label: `Todas (${wonWithComm.length})` }
+      ];
+      document.getElementById('pagos-status-chips').innerHTML = chips.map(ch => {
+        const active = pagosFilterChip === ch.id;
+        return `
+          <button type="button" onclick="window.appActions.setPagosChip('${ch.id}')" class="px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition border ${active ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+            ${ch.label}
+          </button>
+        `;
+      }).join('');
+
+      const filtered = getFilteredPaymentOpps();
+      document.getElementById('pagos-results-count').textContent = `Mostrando ${filtered.length} de ${wonWithComm.length} comisiones`;
+
+      const tbody = document.getElementById('pagos-table-body');
+      const cards = document.getElementById('pagos-cards-body');
+
+      if (!filtered.length) {
+        const msg = pagosFilterChip === 'Pendientes'
+          ? '¡Excelente! No hay comisiones pendientes por pagar.'
+          : 'No se encontraron comisiones con los filtros seleccionados.';
+        tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center text-slate-500 text-base">${msg}</td></tr>`;
+        cards.innerHTML = `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-600 font-semibold">${msg}</div>`;
+        return;
+      }
+
+      // Tabla Desktop
+      tbody.innerHTML = filtered.map(o => {
+        const days = getPendingDays(o);
+        const isOverdue = !o.comisionPagada && days >= 15;
+        return `
+          <tr class="hover:bg-slate-50/80 transition ${isOverdue ? 'bg-rose-50/40' : ''}">
+            <td class="py-4 px-4 align-top">
+              <div class="font-bold text-indigo-600 text-xs">${escapeHTML(o.codigo)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">Ganada: ${formatDate(o.fechaGanada || o.updatedAt || o.createdAt)}</div>
+            </td>
+            <td class="py-4 px-4 align-top">
+              <div class="font-extrabold text-slate-900">${escapeHTML(o.tecnicoNombre)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHTML(o.cliente)}</div>
+            </td>
+            <td class="py-4 px-4 align-top text-right">
+              <div class="text-xs text-slate-500">Venta: ${formatCLP(o.montoFinal)}</div>
+              <div class="text-base font-extrabold text-emerald-700 mt-0.5">${formatCLP(o.comisionMonto)}</div>
+            </td>
+            <td class="py-4 px-4 align-top">
+              ${o.comisionPagada ? `
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>Pagada</span>
+                </span>
+              ` : `
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold ${isOverdue ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">
+                  <i data-lucide="${isOverdue ? 'alert-triangle' : 'clock'}" class="w-3.5 h-3.5"></i>
+                  <span>Pendiente (${days}d)</span>
+                </span>
+              `}
+            </td>
+            <td class="py-4 px-4 align-top">
+              ${o.comisionPagada ? `
+                <div class="font-bold text-slate-900 text-xs">${formatISODateOnly(o.comisionFechaPago)}</div>
+                ${o.comisionReferenciaPago ? `<div class="text-xs font-mono text-slate-600 mt-0.5">${escapeHTML(o.comisionReferenciaPago)}</div>` : ''}
+                ${o.comisionPagadaPorNombre ? `<div class="text-[11px] text-slate-400 mt-0.5">Por: ${escapeHTML(o.comisionPagadaPorNombre)}</div>` : ''}
+              ` : '<span class="text-xs text-slate-400 italic">Sin fecha registrada</span>'}
+            </td>
+            <td class="py-4 px-4 align-top text-right whitespace-nowrap">
+              ${canEditPayments ? `
+                <button type="button" onclick="window.appActions.openPaymentModal('${o.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ${o.comisionPagada ? 'bg-slate-100 hover:bg-slate-200 text-slate-800' : 'bg-violet-600 hover:bg-violet-700 text-white shadow-sm'} text-xs font-bold transition">
+                  <i data-lucide="${o.comisionPagada ? 'pencil' : 'check-circle-2'}" class="w-4 h-4"></i>
+                  <span>${o.comisionPagada ? 'Editar / Revertir' : 'Registrar Pago'}</span>
+                </button>
+              ` : `
+                <button type="button" onclick="window.appActions.openPaymentModal('${o.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                  <span>Ver Auditoría</span>
+                </button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Tarjetas Móvil
+      cards.innerHTML = filtered.map(o => {
+        const days = getPendingDays(o);
+        const isOverdue = !o.comisionPagada && days >= 15;
+        return `
+          <article class="bg-white rounded-3xl border ${isOverdue ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200/90'} shadow-sm p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-indigo-600">${escapeHTML(o.codigo)} • Ganada ${formatDate(o.fechaGanada || o.updatedAt || o.createdAt)}</p>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">${escapeHTML(o.tecnicoNombre)}</h3>
+                <p class="text-sm text-slate-600 truncate">${escapeHTML(o.cliente)}</p>
+              </div>
+              ${o.comisionPagada ? `
+                <span class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white shrink-0">Pagada</span>
+              ` : `
+                <span class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 ${isOverdue ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">
+                  Pend. ${days}d
+                </span>
+              `}
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Venta Final</p>
+                <p class="text-base font-bold text-slate-800">${formatCLP(o.montoFinal)}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs font-bold text-emerald-700">Comisión</p>
+                <p class="text-2xl font-extrabold text-emerald-800">${formatCLP(o.comisionMonto)}</p>
+              </div>
+            </div>
+
+            ${o.comisionPagada ? `
+              <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 text-sm space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-emerald-700 uppercase">Fecha de Pago</span>
+                  <strong class="text-emerald-950">${formatISODateOnly(o.comisionFechaPago)}</strong>
+                </div>
+                ${o.comisionReferenciaPago ? `<p class="text-xs font-mono text-emerald-900">Ref: ${escapeHTML(o.comisionReferenciaPago)}</p>` : ''}
+                ${o.comisionPagadaPorNombre ? `<p class="text-xs text-emerald-700">Registrado por: ${escapeHTML(o.comisionPagadaPorNombre)}</p>` : ''}
+              </div>
+            ` : `
+              ${isOverdue ? `<p class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200">⚠️ Lleva ${days} días pendiente de pago.</p>` : ''}
+            `}
+
+            ${canEditPayments ? `
+              <button type="button" onclick="window.appActions.openPaymentModal('${o.id}')" class="w-full py-3.5 px-4 rounded-2xl ${o.comisionPagada ? 'bg-slate-100 hover:bg-slate-200 text-slate-800' : 'bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-600/20'} text-sm font-bold flex items-center justify-center gap-2 transition">
+                <i data-lucide="${o.comisionPagada ? 'pencil' : 'check-circle-2'}" class="w-4 h-4"></i>
+                <span>${o.comisionPagada ? 'Editar Fecha / Comprobante' : 'Registrar Pago'}</span>
+              </button>
+            ` : `
+              <button type="button" onclick="window.appActions.openPaymentModal('${o.id}')" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold flex items-center justify-center gap-2 transition">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>Ver Auditoría de Pago</span>
+              </button>
+            `}
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderPaymentHistoryHTML(opp) {
+      const hist = opp.historialPagos || [];
+      if (!hist.length) {
+        return '<p class="text-xs text-slate-400 italic py-1">Sin movimientos de pago registrados aún.</p>';
+      }
+      return hist.slice().reverse().map(h => {
+        const badgeCls = h.accion === 'revertido'
+          ? 'bg-rose-100 text-rose-800'
+          : (h.accion === 'actualizado' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800');
+        const label = h.accion === 'revertido' ? 'Revertido a pendiente' : (h.accion === 'actualizado' ? 'Pago actualizado' : 'Pago registrado');
+        return `
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md font-extrabold ${badgeCls}">${label}</span>
+              <span class="text-slate-500">${formatDateTime(h.registradoEn)}</span>
+            </div>
+            ${h.fechaPago ? `<p class="text-slate-800"><strong>Fecha pago:</strong> ${formatISODateOnly(h.fechaPago)}</p>` : ''}
+            ${h.referencia ? `<p class="text-slate-700 font-mono">Ref: ${escapeHTML(h.referencia)}</p>` : ''}
+            ${h.nota ? `<p class="text-slate-700">${escapeHTML(h.nota)}</p>` : ''}
+            <p class="text-[11px] text-slate-500">Responsable: <strong>${escapeHTML(h.autorNombre || '-')}</strong></p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('form-payment').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isRolePagos()) {
+        showToast('Solo el Encargado de Pagos puede modificar pagos.', 'error');
+        return;
+      }
+      const oppId = document.getElementById('pay-opp-id').value;
+      const opp = opportunities.find(o => o.id === oppId);
+      if (!opp) return;
+
+      const fechaPago = document.getElementById('pay-fecha').value;
+      const referencia = document.getElementById('pay-referencia').value.trim();
+      const nota = document.getElementById('pay-nota').value.trim();
+      if (!fechaPago || !referencia) {
+        showToast('Debes indicar la fecha de pago y el comprobante/referencia.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-payment');
+      btn.disabled = true;
+
+      const now = new Date().toISOString();
+      const autorNombre = currentUserProfile.nombre || currentUser.email;
+      const accion = opp.comisionPagada ? 'actualizado' : 'pagado';
+
+      const newHist = [...(opp.historialPagos || []), {
+        accion,
+        fechaPago,
+        referencia,
+        nota,
+        monto: Number(opp.comisionMonto) || 0,
+        autorUid: currentUser.uid,
+        autorNombre,
+        registradoEn: now
+      }];
+
+      const logTexto = accion === 'pagado'
+        ? `Comisión pagada (${formatCLP(opp.comisionMonto)}) el ${formatISODateOnly(fechaPago)} • Ref: ${referencia}${nota ? ' • ' + nota : ''}`
+        : `Datos de pago actualizados • Nueva fecha: ${formatISODateOnly(fechaPago)} • Ref: ${referencia}${nota ? ' • ' + nota : ''}`;
+
+      const newLogs = [...(opp.seguimiento || []), {
+        fecha: now,
+        autor: autorNombre,
+        rol: 'Encargado de Pagos',
+        texto: logTexto
+      }];
+
+      try {
+        await updateDoc(doc(db, 'oportunidades', opp.id), {
+          comisionPagada: true,
+          comisionFechaPago: fechaPago,
+          comisionReferenciaPago: referencia,
+          comisionNotaPago: nota,
+          comisionPagadaAt: now,
+          comisionPagadaPorUid: currentUser.uid,
+          comisionPagadaPorNombre: autorNombre,
+          historialPagos: newHist,
+          seguimiento: newLogs,
+          updatedAt: now
+        });
+        window.appActions.closePaymentModal();
+        showToast(accion === 'pagado' ? `Pago de ${opp.codigo} registrado con fecha ${formatISODateOnly(fechaPago)}.` : `Datos de pago de ${opp.codigo} actualizados.`);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al registrar el pago: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     // =========================================================
     // 8. VISTA: REPORTE DE COMISIONES (TARJETAS MÓVIL + TABLA PC)
@@ -1911,7 +3357,14 @@
       const roleColors = {
         tecnico: 'bg-sky-50 text-sky-800 border-sky-200',
         comercial: 'bg-amber-50 text-amber-800 border-amber-200',
+        pagos: 'bg-violet-50 text-violet-800 border-violet-200',
         admin: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      };
+      const roleLabels = {
+        tecnico: 'Técnico',
+        comercial: 'Comercial',
+        pagos: 'Encargado de Pagos',
+        admin: 'Administrador'
       };
 
       // Tarjetas Móvil
@@ -1929,7 +3382,7 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="px-3 py-1 rounded-full font-extrabold border capitalize ${roleColors[u.rol] || ''}">${escapeHTML(u.rol)}</span>
+            <span class="px-3 py-1 rounded-full font-extrabold border ${roleColors[u.rol] || ''}">${escapeHTML(roleLabels[u.rol] || u.rol)}</span>
             <span class="font-mono text-slate-400 truncate max-w-[180px]">${escapeHTML(u.uid)}</span>
           </div>
 
@@ -1952,7 +3405,7 @@
             <div class="text-xs text-slate-500">${escapeHTML(u.telefono || '-')}</div>
           </td>
           <td class="py-4 px-4">
-            <span class="px-3 py-1 rounded-full text-xs font-bold border capitalize ${roleColors[u.rol] || ''}">${escapeHTML(u.rol)}</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${roleColors[u.rol] || ''}">${escapeHTML(roleLabels[u.rol] || u.rol)}</span>
           </td>
           <td class="py-4 px-4">
             <span class="px-3 py-1 rounded-full text-xs font-bold ${u.activo !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
@@ -2046,6 +3499,187 @@
       lucide.createIcons({ nodes: [container] });
     }
 
+    function renderNewEquiposList() {
+      const container = document.getElementById('new-equipos-list');
+      const countEl = document.getElementById('new-equipos-count');
+      if (countEl) {
+        countEl.textContent = newOppEquipos.length === 1 ? '1 equipo' : `${newOppEquipos.length} equipos`;
+      }
+
+      const categorias = getCatalogCategorias();
+
+      container.innerHTML = newOppEquipos.map((eq, idx) => {
+        const isCatManual = eq.catSel === MANUAL_OPT;
+        const tipos = (!isCatManual && eq.catSel) ? getCatalogTipos(eq.catSel) : [];
+        const isTipoManual = isCatManual || eq.tipoSel === MANUAL_OPT;
+        const marcas = (!isTipoManual && eq.catSel && eq.tipoSel) ? getCatalogMarcas(eq.catSel, eq.tipoSel) : [];
+        const isMarcaManual = isTipoManual || eq.marcaSel === MANUAL_OPT;
+        const modelos = (!isMarcaManual && eq.catSel && eq.tipoSel && eq.marcaSel) ? getCatalogModelos(eq.catSel, eq.tipoSel, eq.marcaSel) : [];
+        const isModeloManual = isMarcaManual || eq.modeloSel === MANUAL_OPT;
+
+        const isElectric = eq.energia === 'Eléctrica';
+        const isOtherEnergy = eq.energia === 'Otra';
+        const isOtherVoltage = isElectric && eq.voltaje === 'Otro voltaje';
+
+        return `
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-100/80 px-2.5 py-1 rounded-lg">Equipo #${idx + 1}</span>
+                ${isModeloManual && eq.catSel ? `<span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-lg">Ingreso manual</span>` : ''}
+              </div>
+              ${newOppEquipos.length > 1 ? `
+                <button type="button" onclick="window.appActions.removeNewEquipoRow('${eq.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Quitar</span>
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- Paso 1: Categoría del listado o Ingreso manual -->
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Categoría *</label>
+              <select required onchange="window.appActions.onEquipoSelectChange('${eq.id}', 'catSel', this.value)" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">-- Seleccionar categoría --</option>
+                ${categorias.map(c => `<option value="${escapeHTML(c)}" ${eq.catSel === c ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('')}
+                <option value="${MANUAL_OPT}" ${isCatManual ? 'selected' : ''}>Otro / No aparece en el listado (Ingreso manual)</option>
+              </select>
+            </div>
+
+            ${isCatManual ? `
+              <!-- Modo 100% Manual -->
+              <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-3">
+                <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Equipo fuera de listado — completa los datos manualmente</span>
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Tipo de Equipo *</label>
+                    <input type="text" required value="${escapeHTML(eq.tipoEquipo)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'tipoEquipo', this.value)" placeholder="Ej. Horno / Batidora" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Marca *</label>
+                    <input type="text" required value="${escapeHTML(eq.marca)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'marca', this.value)" placeholder="Ej. Rational / Fagor" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Modelo *</label>
+                    <input type="text" required value="${escapeHTML(eq.modelo)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'modelo', this.value)" placeholder="Ej. Modelo exacto" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
+              </div>
+            ` : (eq.catSel ? `
+              <!-- Paso 2: Tipo de Equipo -->
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Tipo de Equipo *</label>
+                <select required onchange="window.appActions.onEquipoSelectChange('${eq.id}', 'tipoSel', this.value)" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">-- Seleccionar tipo de equipo --</option>
+                  ${tipos.map(t => `<option value="${escapeHTML(t)}" ${eq.tipoSel === t ? 'selected' : ''}>${escapeHTML(t)}</option>`).join('')}
+                  <option value="${MANUAL_OPT}" ${eq.tipoSel === MANUAL_OPT ? 'selected' : ''}>Otro tipo (Ingreso manual)</option>
+                </select>
+              </div>
+
+              ${eq.tipoSel === MANUAL_OPT ? `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Tipo de Equipo *</label>
+                    <input type="text" required value="${escapeHTML(eq.tipoEquipo)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'tipoEquipo', this.value)" placeholder="Indicar tipo" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Marca *</label>
+                    <input type="text" required value="${escapeHTML(eq.marca)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'marca', this.value)" placeholder="Indicar marca" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Modelo *</label>
+                    <input type="text" required value="${escapeHTML(eq.modelo)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'modelo', this.value)" placeholder="Indicar modelo" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
+              ` : (eq.tipoSel ? `
+                <!-- Paso 3: Marca y Paso 4: Modelo -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Marca *</label>
+                    <select required onchange="window.appActions.onEquipoSelectChange('${eq.id}', 'marcaSel', this.value)" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="">-- Seleccionar marca --</option>
+                      ${marcas.map(m => `<option value="${escapeHTML(m)}" ${eq.marcaSel === m ? 'selected' : ''}>${escapeHTML(m)}</option>`).join('')}
+                      <option value="${MANUAL_OPT}" ${eq.marcaSel === MANUAL_OPT ? 'selected' : ''}>Otra marca (Ingreso manual)</option>
+                    </select>
+                  </div>
+
+                  ${eq.marcaSel === MANUAL_OPT ? `
+                    <div>
+                      <label class="block text-sm font-bold text-slate-700 mb-1">Escribir Marca *</label>
+                      <input type="text" required value="${escapeHTML(eq.marca)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'marca', this.value)" placeholder="Ej. Otra marca" class="w-full bg-white border border-amber-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                  ` : (eq.marcaSel ? `
+                    <div>
+                      <label class="block text-sm font-bold text-slate-700 mb-1">Modelo *</label>
+                      <select required onchange="window.appActions.onEquipoSelectChange('${eq.id}', 'modeloSel', this.value)" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Seleccionar modelo --</option>
+                        ${modelos.map(mod => `<option value="${escapeHTML(mod)}" ${eq.modeloSel === mod ? 'selected' : ''}>${escapeHTML(mod)}</option>`).join('')}
+                        <option value="${MANUAL_OPT}" ${eq.modeloSel === MANUAL_OPT ? 'selected' : ''}>Otro modelo (Ingreso manual)</option>
+                      </select>
+                    </div>
+                  ` : '')}
+                </div>
+
+                ${(eq.marcaSel === MANUAL_OPT || eq.modeloSel === MANUAL_OPT) ? `
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Escribir Modelo *</label>
+                    <input type="text" required value="${escapeHTML(eq.modelo)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'modelo', this.value)" placeholder="Ej. Ingresar modelo exacto" class="w-full bg-white border border-amber-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                ` : ''}
+              ` : '')}
+            ` : '')}
+
+            <!-- Serie y Tipo de Energía -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-200/80">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Serie (Si la tiene)</label>
+                <input type="text" value="${escapeHTML(eq.serie)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'serie', this.value)" placeholder="Ej. SN-449821" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Tipo de Energía *</label>
+                <select required onchange="window.appActions.onEquipoSelectChange('${eq.id}', 'energia', this.value)" class="w-full bg-white border border-slate-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">-- Seleccionar energía --</option>
+                  ${ENERGY_OPTIONS.map(en => `<option value="${escapeHTML(en)}" ${eq.energia === en ? 'selected' : ''}>${escapeHTML(en)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            ${isElectric ? `
+              <div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-3.5 space-y-3">
+                <div>
+                  <label class="block text-sm font-bold text-sky-900 mb-1 flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-4 h-4 text-sky-600"></i>
+                    <span>Voltaje / Fase (Eléctrica) *</span>
+                  </label>
+                  <select required onchange="window.appActions.onEquipoSelectChange('${eq.id}', 'voltaje', this.value)" class="w-full bg-white border border-sky-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="">-- Seleccionar voltaje --</option>
+                    ${VOLTAGE_OPTIONS.map(v => `<option value="${escapeHTML(v)}" ${eq.voltaje === v ? 'selected' : ''}>${escapeHTML(v)}</option>`).join('')}
+                  </select>
+                </div>
+                ${isOtherVoltage ? `
+                  <div>
+                    <label class="block text-sm font-bold text-sky-900 mb-1">Especificar voltaje *</label>
+                    <input type="text" required value="${escapeHTML(eq.voltajeDetalle)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'voltajeDetalle', this.value)" placeholder="Ej. 220V Trifásico / 440V" class="w-full bg-white border border-sky-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-sky-500" />
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            ${isOtherEnergy ? `
+              <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5">
+                <label class="block text-sm font-bold text-amber-900 mb-1">Especificar tipo de energía *</label>
+                <input type="text" required value="${escapeHTML(eq.energiaDetalle)}" oninput="window.appActions.updateNewEquipoField('${eq.id}', 'energiaDetalle', this.value)" placeholder="Ej. Leña / Vapor / Mixta..." class="w-full bg-white border border-amber-300 rounded-2xl px-3.5 py-3 text-base text-slate-900 outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons({ nodes: [container] });
+    }
+
     document.getElementById('form-new-opp').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('btn-submit-new-opp');
@@ -2054,6 +3688,65 @@
       const codigo = 'OP-' + Math.floor(1000 + Math.random() * 9000);
       const now = new Date().toISOString();
 
+      const cleanedEquipos = [];
+      for (let i = 0; i < newOppEquipos.length; i++) {
+        const eq = newOppEquipos[i];
+        const esManual = eq.catSel === MANUAL_OPT || eq.tipoSel === MANUAL_OPT || eq.marcaSel === MANUAL_OPT || eq.modeloSel === MANUAL_OPT;
+        const categoria = eq.catSel === MANUAL_OPT ? 'Otro / Manual' : String(eq.categoria || eq.catSel || '').trim();
+        const tipoEquipo = String(eq.tipoEquipo || '').trim();
+        const marca = String(eq.marca || '').trim();
+        const modelo = String(eq.modelo || '').trim();
+        const serie = String(eq.serie || '').trim();
+        const energia = String(eq.energia || '').trim();
+        const voltaje = energia === 'Eléctrica'
+          ? (eq.voltaje === 'Otro voltaje' ? String(eq.voltajeDetalle || '').trim() : String(eq.voltaje || '').trim())
+          : '';
+        const energiaResumen = buildEnergySummary(eq);
+
+        if (!tipoEquipo || !marca || !modelo) {
+          showToast(`Completa categoría, tipo, marca y modelo en el Equipo #${i + 1}.`, 'warning');
+          btn.disabled = false;
+          return;
+        }
+        if (!energia) {
+          showToast(`Selecciona el tipo de energía en el Equipo #${i + 1}.`, 'warning');
+          btn.disabled = false;
+          return;
+        }
+        if (energia === 'Eléctrica' && !voltaje) {
+          showToast(`Indica si el Equipo #${i + 1} es Monofásico o Trifásico.`, 'warning');
+          btn.disabled = false;
+          return;
+        }
+        if (energia === 'Otra' && !String(eq.energiaDetalle || '').trim()) {
+          showToast(`Especifica el tipo de energía en el Equipo #${i + 1}.`, 'warning');
+          btn.disabled = false;
+          return;
+        }
+
+        cleanedEquipos.push({
+          categoria,
+          tipoEquipo,
+          marca,
+          modelo,
+          serie,
+          energia,
+          voltaje,
+          energiaResumen,
+          esManual
+        });
+      }
+
+      if (cleanedEquipos.length === 0) {
+        showToast('Agrega al menos un equipo a la solicitud.', 'warning');
+        btn.disabled = false;
+        return;
+      }
+
+      const equipoResumen = cleanedEquipos.map(formatSingleEquipoText).join(' | ');
+      const isTecnico = currentUserProfile?.rol === 'tecnico';
+      const montoEstimadoVal = isTecnico ? 0 : (Number(document.getElementById('new-monto-estimado').value) || 0);
+
       try {
         await addDoc(collection(db, 'oportunidades'), {
           codigo,
@@ -2061,13 +3754,16 @@
           tecnicoNombre: currentUserProfile.nombre || currentUser.email,
           cliente: document.getElementById('new-cliente').value.trim(),
           rutCliente: document.getElementById('new-rut').value.trim(),
+          direccion: document.getElementById('new-direccion').value.trim(),
+          ubicacionEquipos: document.getElementById('new-ubicacion').value.trim(),
           contacto: document.getElementById('new-contacto').value.trim(),
           telefono: document.getElementById('new-telefono').value.trim(),
           tipo: document.getElementById('new-tipo').value,
-          equipo: document.getElementById('new-equipo').value.trim(),
+          equipos: cleanedEquipos,
+          equipo: equipoResumen,
           descripcion: document.getElementById('new-descripcion').value.trim(),
           urgencia: document.getElementById('new-urgencia').value,
-          montoEstimado: Number(document.getElementById('new-monto-estimado').value) || 0,
+          montoEstimado: montoEstimadoVal,
           estado: 'Nueva',
           comercialUid: '',
           comercialNombre: '',
@@ -2208,11 +3904,96 @@
       // Nueva Oportunidad
       openNewOppModal: () => {
         document.getElementById('form-new-opp').reset();
+        newOppEquipos = [createBlankEquipo()];
+        renderNewEquiposList();
+        const isTecnico = currentUserProfile?.rol === 'tecnico';
+        const wrapMonto = document.getElementById('wrap-new-monto-estimado');
+        if (wrapMonto) wrapMonto.classList.toggle('hidden', isTecnico);
         newOppPhotos = [];
         renderNewPhotosPreview();
         document.getElementById('modal-new-opp').classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
         lucide.createIcons();
+      },
+      addNewEquipoRow: () => {
+        newOppEquipos.push(createBlankEquipo());
+        renderNewEquiposList();
+      },
+      removeNewEquipoRow: (id) => {
+        if (newOppEquipos.length <= 1) return;
+        newOppEquipos = newOppEquipos.filter(eq => eq.id !== id);
+        renderNewEquiposList();
+      },
+      updateNewEquipoField: (id, field, val) => {
+        const eq = newOppEquipos.find(item => item.id === id);
+        if (eq) eq[field] = val;
+      },
+      onEquipoSelectChange: (id, field, val) => {
+        const eq = newOppEquipos.find(item => item.id === id);
+        if (!eq) return;
+
+        if (field === 'catSel') {
+          eq.catSel = val;
+          eq.tipoSel = '';
+          eq.marcaSel = '';
+          eq.modeloSel = '';
+          eq.categoria = val === MANUAL_OPT ? 'Otro / Manual' : val;
+          eq.tipoEquipo = '';
+          eq.marca = '';
+          eq.modelo = '';
+        } else if (field === 'tipoSel') {
+          eq.tipoSel = val;
+          eq.marcaSel = '';
+          eq.modeloSel = '';
+          eq.tipoEquipo = val === MANUAL_OPT ? '' : val;
+          eq.marca = '';
+          eq.modelo = '';
+          // Auto-seleccionar marca si solo hay una disponible en esa categoría y tipo
+          if (val && val !== MANUAL_OPT) {
+            const marcas = getCatalogMarcas(eq.catSel, val);
+            if (marcas.length === 1) {
+              eq.marcaSel = marcas[0];
+              eq.marca = marcas[0];
+              const modelos = getCatalogModelos(eq.catSel, val, marcas[0]);
+              if (modelos.length === 1) {
+                eq.modeloSel = modelos[0];
+                eq.modelo = modelos[0];
+              }
+            }
+          }
+        } else if (field === 'marcaSel') {
+          eq.marcaSel = val;
+          eq.modeloSel = '';
+          eq.marca = val === MANUAL_OPT ? '' : val;
+          eq.modelo = '';
+          // Auto-seleccionar modelo si solo hay uno disponible
+          if (val && val !== MANUAL_OPT) {
+            const modelos = getCatalogModelos(eq.catSel, eq.tipoSel, val);
+            if (modelos.length === 1) {
+              eq.modeloSel = modelos[0];
+              eq.modelo = modelos[0];
+            }
+          }
+        } else if (field === 'modeloSel') {
+          eq.modeloSel = val;
+          eq.modelo = val === MANUAL_OPT ? '' : val;
+        } else if (field === 'energia') {
+          eq.energia = val;
+          if (val !== 'Eléctrica') {
+            eq.voltaje = '';
+            eq.voltajeDetalle = '';
+          }
+          if (val !== 'Otra') {
+            eq.energiaDetalle = '';
+          }
+        } else if (field === 'voltaje') {
+          eq.voltaje = val;
+          if (val !== 'Otro voltaje') {
+            eq.voltajeDetalle = '';
+          }
+        }
+
+        renderNewEquiposList();
       },
       closeNewOppModal: () => {
         document.getElementById('modal-new-opp').classList.add('hidden');
@@ -2276,7 +4057,12 @@
               <div><span class="text-xs font-semibold text-slate-500 block">Tipo</span><strong class="text-slate-800">${escapeHTML(o.tipo)}</strong></div>
               <div><span class="text-xs font-semibold text-slate-500 block">Contacto</span><span class="text-slate-800 font-medium">${escapeHTML(o.contacto || '-')}</span></div>
               <div><span class="text-xs font-semibold text-slate-500 block">Teléfono / Correo</span><span class="text-indigo-700 font-semibold">${formatContactLink(o.telefono)}</span></div>
-              ${o.equipo ? `<div class="sm:col-span-2"><span class="text-xs font-semibold text-slate-500 block">Equipo</span><span class="text-slate-800 font-medium">${escapeHTML(o.equipo)}</span></div>` : ''}
+              ${o.direccion ? `<div class="sm:col-span-2"><span class="text-xs font-semibold text-slate-500 block">Dirección</span><span class="font-medium">${formatMapsLink(o.direccion)}</span></div>` : ''}
+              ${o.ubicacionEquipos ? `<div class="sm:col-span-2"><span class="text-xs font-semibold text-slate-500 block">Ubicación de los equipos</span><span class="text-slate-800 font-medium">${escapeHTML(o.ubicacionEquipos)}</span></div>` : ''}
+            </div>
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <span class="text-xs font-semibold text-slate-500 block">Equipos reportados</span>
+              <div class="space-y-2">${renderEquiposCardsHTML(o)}</div>
             </div>
             <div class="pt-2 border-t border-slate-100">
               <span class="text-xs font-semibold text-slate-500 block mb-1">Descripción</span>
@@ -2285,14 +4071,26 @@
           </div>
 
           ${o.estado === 'Ganada' ? `
-            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-center justify-between gap-3">
-              <div>
-                <p class="text-xs font-extrabold text-emerald-700 uppercase">Tu Comisión</p>
-                <p class="text-2xl font-extrabold text-emerald-800 mt-0.5">${formatCLP(o.comisionMonto)}</p>
+            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-extrabold text-emerald-700 uppercase">Tu Comisión</p>
+                  <p class="text-2xl font-extrabold text-emerald-800 mt-0.5">${formatCLP(o.comisionMonto)}</p>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold ${o.comisionPagada ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
+                  ${o.comisionPagada ? 'Pagada' : 'Pendiente de pago'}
+                </span>
               </div>
-              <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold ${o.comisionPagada ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
-                ${o.comisionPagada ? 'Pagada' : 'Pendiente de pago'}
-              </span>
+              ${o.comisionPagada ? `
+                <div class="bg-white rounded-xl p-3 border border-emerald-200 text-xs text-slate-700 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-emerald-800">Fecha de Pago:</span>
+                    <strong class="text-slate-900">${formatISODateOnly(o.comisionFechaPago)}</strong>
+                  </div>
+                  ${o.comisionReferenciaPago ? `<div><span class="font-semibold text-slate-500">Comprobante:</span> <span class="font-mono font-bold text-slate-800">${escapeHTML(o.comisionReferenciaPago)}</span></div>` : ''}
+                  ${o.comisionPagadaPorNombre ? `<div><span class="font-semibold text-slate-500">Registrado por:</span> <span class="font-medium text-slate-800">${escapeHTML(o.comisionPagadaPorNombre)}</span></div>` : ''}
+                </div>
+              ` : ''}
             </div>
           ` : ''}
 
@@ -2319,6 +4117,7 @@
         `;
         document.getElementById('modal-detail-opp').classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
+        lucide.createIcons();
       },
       closeDetailModal: () => {
         document.getElementById('modal-detail-opp').classList.add('hidden');
@@ -2339,7 +4138,9 @@
         document.getElementById('manage-rut').textContent = opp.rutCliente || 'No indicado';
         document.getElementById('manage-contacto').textContent = opp.contacto;
         document.getElementById('manage-telefono').innerHTML = formatContactLink(opp.telefono);
-        document.getElementById('manage-equipo').textContent = opp.equipo || 'No especificado';
+        document.getElementById('manage-direccion').innerHTML = formatMapsLink(opp.direccion);
+        document.getElementById('manage-ubicacion').textContent = opp.ubicacionEquipos || 'No indicada';
+        document.getElementById('manage-equipos-list').innerHTML = renderEquiposCardsHTML(opp);
         document.getElementById('manage-descripcion').textContent = opp.descripcion;
         document.getElementById('manage-estimado').textContent = opp.montoEstimado ? formatCLP(opp.montoEstimado) : 'No indicado';
         document.getElementById('manage-fecha').textContent = formatDateTime(opp.createdAt);
@@ -2349,14 +4150,36 @@
         selCom.innerHTML = '<option value="">Sin asignar</option>' +
           comerciales.map(c => `<option value="${c.uid}" ${c.uid === opp.comercialUid ? 'selected' : ''}>${escapeHTML(c.nombre)}</option>`).join('');
 
+        const isPaid = Boolean(opp.comisionPagada);
         document.getElementById('manage-estado').value = opp.estado || 'Nueva';
         document.getElementById('manage-monto-final').value = opp.montoFinal || opp.montoEstimado || '';
         document.getElementById('manage-comm-pct').value = opp.comisionPorcentaje ?? 5;
         document.getElementById('manage-comm-fijo').value = opp.comisionTipo === 'fijo' ? (opp.comisionMonto || 0) : 0;
-        document.getElementById('manage-comm-pagada').checked = Boolean(opp.comisionPagada);
         document.getElementById('manage-log-input').value = '';
 
-        document.getElementById('btn-delete-opp').classList.toggle('hidden', currentUserProfile.rol !== 'admin');
+        // Estado de pago estrictamente de solo lectura en gestión comercial
+        const payBadge = document.getElementById('manage-payment-badge');
+        const payMeta = document.getElementById('manage-payment-meta');
+        const lockAlert = document.getElementById('manage-paid-lock-alert');
+        if (isPaid) {
+          payBadge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+          payBadge.textContent = 'Pagada';
+          const refTxt = opp.comisionReferenciaPago ? ` • Ref: ${escapeHTML(opp.comisionReferenciaPago)}` : '';
+          payMeta.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span>${formatISODateOnly(opp.comisionFechaPago)}${refTxt}</span>`;
+        } else {
+          payBadge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          payBadge.textContent = 'Pendiente';
+          payMeta.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5 text-violet-600 shrink-0"></i><span>Solo modificable por Encargado de Pagos</span>`;
+        }
+        lockAlert.classList.toggle('hidden', !isPaid);
+
+        // Si ya está pagada, bloquear edición de estado, monto y comisión para evitar conflictos
+        ['manage-estado', 'manage-monto-final', 'manage-comm-pct', 'manage-comm-fijo', 'btn-comm-porcentaje', 'btn-comm-fijo'].forEach(elId => {
+          const el = document.getElementById(elId);
+          if (el) el.disabled = isPaid;
+        });
+
+        document.getElementById('btn-delete-opp').classList.toggle('hidden', currentUserProfile.rol !== 'admin' || isPaid);
 
         window.appActions.setCommType(opp.comisionTipo || 'porcentaje');
         renderManagePhotos(opp);
@@ -2435,23 +4258,44 @@
       saveManageOpp: async () => {
         const opp = opportunities.find(o => o.id === editingOppId);
         if (!opp) return;
-        const estado = document.getElementById('manage-estado').value;
         const comUid = document.getElementById('manage-comercial').value;
         const comObj = allUsers.find(u => u.uid === comUid);
+        const now = new Date().toISOString();
+
+        // Si la comisión ya fue pagada por el Encargado de Pagos, solo se permite actualizar el ejecutivo comercial
+        if (opp.comisionPagada) {
+          try {
+            await updateDoc(doc(db, 'oportunidades', opp.id), {
+              comercialUid: comUid,
+              comercialNombre: comObj ? comObj.nombre : '',
+              updatedAt: now
+            });
+            window.appActions.closeManageModal();
+            showToast(`Ejecutivo de ${opp.codigo} actualizado (comisión bloqueada por pago).`);
+          } catch (err) {
+            showToast('Error al guardar cambios: ' + err.message, 'error');
+          }
+          return;
+        }
+
+        const estado = document.getElementById('manage-estado').value;
         const calcComm = recalcManageCommission();
+        const payload = {
+          comercialUid: comUid,
+          comercialNombre: comObj ? comObj.nombre : '',
+          estado,
+          montoFinal: Number(document.getElementById('manage-monto-final').value) || 0,
+          comisionTipo: currentCommType,
+          comisionPorcentaje: Number(document.getElementById('manage-comm-pct').value) || 0,
+          comisionMonto: estado === 'Ganada' ? calcComm : 0,
+          updatedAt: now
+        };
+        if (estado === 'Ganada') {
+          payload.fechaGanada = opp.fechaGanada || now;
+        }
 
         try {
-          await updateDoc(doc(db, 'oportunidades', opp.id), {
-            comercialUid: comUid,
-            comercialNombre: comObj ? comObj.nombre : '',
-            estado,
-            montoFinal: Number(document.getElementById('manage-monto-final').value) || 0,
-            comisionTipo: currentCommType,
-            comisionPorcentaje: Number(document.getElementById('manage-comm-pct').value) || 0,
-            comisionMonto: estado === 'Ganada' ? calcComm : 0,
-            comisionPagada: estado === 'Ganada' ? document.getElementById('manage-comm-pagada').checked : false,
-            updatedAt: new Date().toISOString()
-          });
+          await updateDoc(doc(db, 'oportunidades', opp.id), payload);
           window.appActions.closeManageModal();
           showToast(`Oportunidad ${opp.codigo} actualizada.`);
         } catch (err) {
@@ -2544,14 +4388,126 @@
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
       },
 
+      // Control de Pagos de Comisiones
+      renderPayments: renderPaymentsView,
+      setPagosChip: (chip) => {
+        pagosFilterChip = chip;
+        renderPaymentsView();
+      },
+      clearPaymentsFilters: () => {
+        const ids = ['pagos-filter-search', 'pagos-filter-tech', 'pagos-filter-from', 'pagos-filter-to'];
+        ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        pagosFilterChip = 'Pendientes';
+        renderPaymentsView();
+      },
+      openPaymentModal: (id) => {
+        const opp = opportunities.find(o => o.id === id);
+        if (!opp) return;
+        const canEdit = isRolePagos();
+        const isPaid = Boolean(opp.comisionPagada);
+
+        document.getElementById('pay-opp-id').value = opp.id;
+        document.getElementById('pay-modal-title').textContent = canEdit
+          ? (isPaid ? 'Editar / Revertir Pago' : 'Registrar Pago de Comisión')
+          : 'Auditoría de Pago de Comisión';
+        document.getElementById('pay-modal-subtitle').textContent = `${opp.codigo} • Ganada ${formatDate(opp.fechaGanada || opp.updatedAt || opp.createdAt)}`;
+        document.getElementById('pay-tecnico').textContent = opp.tecnicoNombre;
+        document.getElementById('pay-cliente').textContent = `${opp.cliente} (${opp.tipo})`;
+        document.getElementById('pay-venta').textContent = formatCLP(opp.montoFinal);
+        document.getElementById('pay-comision').textContent = formatCLP(opp.comisionMonto);
+
+        const stEl = document.getElementById('pay-current-status');
+        stEl.className = isPaid
+          ? 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-600 text-white'
+          : 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        stEl.textContent = isPaid ? `Pagada (${formatISODateOnly(opp.comisionFechaPago)})` : 'Pendiente';
+
+        document.getElementById('pay-fecha').value = opp.comisionFechaPago || getTodayYMD();
+        document.getElementById('pay-referencia').value = opp.comisionReferenciaPago || '';
+        document.getElementById('pay-nota').value = opp.comisionNotaPago || '';
+        document.getElementById('pay-revert-reason').value = '';
+
+        document.getElementById('pay-form-fields').classList.toggle('hidden', !canEdit);
+        document.getElementById('btn-submit-payment').classList.toggle('hidden', !canEdit);
+        document.getElementById('btn-submit-payment-label').textContent = isPaid ? 'Actualizar Pago' : 'Confirmar Pago';
+        document.getElementById('pay-revert-box').classList.toggle('hidden', !(canEdit && isPaid));
+        document.getElementById('pay-history-list').innerHTML = renderPaymentHistoryHTML(opp);
+
+        document.getElementById('modal-payment').classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        lucide.createIcons();
+      },
+      closePaymentModal: () => {
+        document.getElementById('modal-payment').classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      },
+      revertCommissionPayment: async () => {
+        if (!isRolePagos()) {
+          showToast('Solo el Encargado de Pagos puede revertir un pago.', 'error');
+          return;
+        }
+        const oppId = document.getElementById('pay-opp-id').value;
+        const opp = opportunities.find(o => o.id === oppId);
+        if (!opp) return;
+        const reason = document.getElementById('pay-revert-reason').value.trim();
+        if (!reason) {
+          showToast('Escribe el motivo para revertir el pago a pendiente.', 'warning');
+          return;
+        }
+
+        const now = new Date().toISOString();
+        const autorNombre = currentUserProfile.nombre || currentUser.email;
+        const newHist = [...(opp.historialPagos || []), {
+          accion: 'revertido',
+          fechaPago: '',
+          referencia: opp.comisionReferenciaPago || '',
+          nota: `Motivo: ${reason}`,
+          monto: Number(opp.comisionMonto) || 0,
+          autorUid: currentUser.uid,
+          autorNombre,
+          registradoEn: now
+        }];
+        const newLogs = [...(opp.seguimiento || []), {
+          fecha: now,
+          autor: autorNombre,
+          rol: 'Encargado de Pagos',
+          texto: `Pago revertido a Pendiente • Motivo: ${reason}`
+        }];
+
+        try {
+          await updateDoc(doc(db, 'oportunidades', opp.id), {
+            comisionPagada: false,
+            comisionFechaPago: '',
+            comisionReferenciaPago: '',
+            comisionNotaPago: '',
+            comisionPagadaAt: '',
+            comisionPagadaPorUid: '',
+            comisionPagadaPorNombre: '',
+            historialPagos: newHist,
+            seguimiento: newLogs,
+            updatedAt: now
+          });
+          window.appActions.closePaymentModal();
+          showToast(`Pago de ${opp.codigo} revertido a Pendiente.`, 'info');
+        } catch (err) {
+          console.error(err);
+          showToast('Error al revertir el pago: ' + err.message, 'error');
+        }
+      },
+
       // Exportaciones CSV
       exportAllCSV: () => {
-        const headers = ['Código', 'Fecha', 'Técnico', 'Cliente', 'RUT', 'Contacto', 'Tipo', 'Equipo', 'Urgencia', 'Estado', 'Comercial', 'Monto Final', 'Comisión', 'Pagada'];
+        const headers = ['Código', 'Fecha', 'Fecha Ganada', 'Técnico', 'Cliente', 'RUT', 'Dirección', 'Ubicación Equipos', 'Contacto', 'Teléfono/Correo', 'Tipo', 'Equipos (Tipo / Marca / Modelo / Serie / Energía)', 'Urgencia', 'Estado', 'Comercial', 'Monto Final', 'Comisión', 'Pagada', 'Fecha de Pago', 'Comprobante Pago', 'Pagado Por'];
         const rows = opportunities.map(o => [
-          o.codigo, formatDate(o.createdAt), o.tecnicoNombre, o.cliente, o.rutCliente, o.contacto,
-          o.tipo, o.equipo, o.urgencia, o.estado, o.comercialNombre, o.montoFinal || 0,
+          o.codigo, formatDate(o.createdAt), o.estado === 'Ganada' ? formatDate(o.fechaGanada || o.updatedAt || o.createdAt) : '-',
+          o.tecnicoNombre, o.cliente, o.rutCliente,
+          o.direccion || '', o.ubicacionEquipos || '', o.contacto, o.telefono,
+          o.tipo, formatEquiposSummary(o), o.urgencia, o.estado, o.comercialNombre, o.montoFinal || 0,
           o.estado === 'Ganada' ? (o.comisionMonto || 0) : 0,
-          o.estado === 'Ganada' ? (o.comisionPagada ? 'Sí' : 'No') : '-'
+          o.estado === 'Ganada' ? (o.comisionPagada ? 'Sí' : 'No') : '-',
+          o.comisionPagada ? (o.comisionFechaPago || '-') : '-',
+          o.comisionPagada ? (o.comisionReferenciaPago || '') : '',
+          o.comisionPagada ? (o.comisionPagadaPorNombre || '') : ''
         ]);
         downloadCSV('oportunidades_oportunitech.csv', headers, rows);
       },
@@ -2559,6 +4515,25 @@
         const headers = ['Técnico', 'Enviadas', 'Ganadas', 'Conversión %', 'Ventas Ganadas', 'Comisión Total', 'Pagada', 'Pendiente'];
         const rows = getCommissionRows().map(r => [r.nombre, r.enviadas, r.ganadas, r.conv + '%', r.ventas, r.totalComm, r.pagada, r.pendiente]);
         downloadCSV('comisiones_tecnicos.csv', headers, rows);
+      },
+      exportPaymentsCSV: () => {
+        const list = getFilteredPaymentOpps();
+        const headers = ['Código', 'Fecha Ganada', 'Días Pendientes', 'Técnico', 'Cliente', 'Venta Final', 'Comisión', 'Estado Pago', 'Fecha de Pago', 'Comprobante / Referencia', 'Observación', 'Registrado Por'];
+        const rows = list.map(o => [
+          o.codigo,
+          formatDate(o.fechaGanada || o.updatedAt || o.createdAt),
+          o.comisionPagada ? 0 : getPendingDays(o),
+          o.tecnicoNombre,
+          o.cliente,
+          o.montoFinal || 0,
+          o.comisionMonto || 0,
+          o.comisionPagada ? 'Pagada' : 'Pendiente',
+          o.comisionPagada ? (o.comisionFechaPago || '') : '',
+          o.comisionPagada ? (o.comisionReferenciaPago || '') : '',
+          o.comisionPagada ? (o.comisionNotaPago || '') : '',
+          o.comisionPagada ? (o.comisionPagadaPorNombre || '') : ''
+        ]);
+        downloadCSV('registro_pagos_comisiones.csv', headers, rows);
       }
     };
 
